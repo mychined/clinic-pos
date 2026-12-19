@@ -177,6 +177,7 @@
     }
     .num-btn .no { font-size: 16px; font-weight: 800; display: block; }
     .num-btn .sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .num-btn.staged    { background: var(--blue-soft); border-color: var(--blue); color: #1d4ed8; border-style: dashed; }
     .num-btn.paid      { background: var(--green-soft); border-color: var(--green); color: #065f46; }
     .num-btn.has-sp    { background: var(--purple-soft); border-color: var(--purple); color: #4c1d95; }
     .num-btn.cancelled { background: #f1f5f9; color: #94a3b8; border-style: dashed; }
@@ -259,6 +260,7 @@
       white-space: nowrap;
     }
     .chip.sp { background: rgba(124, 58, 237, 0.42); border-color: rgba(196, 181, 253, 0.6); }
+    .chip.staged { background: rgba(37, 99, 235, 0.55); border-color: rgba(147, 197, 253, 0.8); }
     .money-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -449,6 +451,21 @@
       gap: 6px;
     }
 
+    .staged-banner {
+      background: var(--blue-soft);
+      border: 1.5px solid var(--blue);
+      color: #1e40af;
+      border-radius: 9px;
+      padding: 5px 9px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
     .inline-confirm {
       background: var(--red-soft);
       border: 1.5px solid var(--red);
@@ -466,11 +483,12 @@
 
     .footer-bar {
       display: grid;
-      grid-template-columns: 1fr 1fr 2fr;
-      gap: 7px;
+      grid-template-columns: 0.9fr 0.9fr 1.2fr 1.8fr;
+      gap: 6px;
       margin-top: auto;
       flex-shrink: 0;
     }
+    .footer-bar button { padding: 7px 6px; font-size: 13px; }
 
     /* ==================== 打烊盲盤與抓鬼 ==================== */
     .denom-grid {
@@ -548,6 +566,7 @@
           </div>
           <div class="legend">
             <span>⬜ 未結帳</span>
+            <span>🟦 待收暫存</span>
             <span>🟩 已結清</span>
             <span>🟪 含自費</span>
             <span>⬜ 退掛</span>
@@ -631,6 +650,12 @@
         </div>
       </div>
 
+      <!-- 已暫存提醒列 -->
+      <div id="stagedBanner" class="staged-banner hidden">
+        <span id="stagedBannerText">此診號已暫存應收金額，直接輸入實收現金即可結清</span>
+        <button type="button" style="padding:3px 8px;font-size:12px;" onclick="clearStaged()">移除暫存</button>
+      </div>
+
       <!-- 健保拆分區：掛號費 + 部分負擔 + 藥費天數 -->
       <div id="nhiSection">
         <div class="section-head">
@@ -710,6 +735,7 @@
       <div class="footer-bar">
         <button onclick="closeCheckout()">← 返回</button>
         <button onclick="markCancelled()">退掛</button>
+        <button class="btn-blue" onclick="stageDraft()">💾 暫存應收</button>
         <button class="btn-primary" onclick="confirmCheckout()">✅ 確認結清並還卡</button>
       </div>
     </div>
@@ -886,7 +912,10 @@
           btn.className = 'num-btn';
           let sub = '未結';
           if (v) {
-            if (v.status === 'paid') {
+            if (v.status === 'staged') {
+              btn.classList.add('staged');
+              sub = '待 $' + v.due.toLocaleString();
+            } else if (v.status === 'paid') {
               btn.classList.add(v.spItems.length ? 'has-sp' : 'paid');
               sub = '$' + v.due.toLocaleString();
             } else if (v.status === 'cancelled') {
@@ -916,8 +945,8 @@
         strip.classList.remove('hidden');
         strip.innerHTML = '<span style="font-size:12px;color:var(--muted);font-weight:700;">臨櫃：</span>' +
           walkins.map(function (v) {
-            const cls = v.status === 'refunded' ? 'btn-red' : 'btn-purple';
-            const tag = v.status === 'refunded' ? '退費' : '$' + v.due.toLocaleString();
+            const cls = v.status === 'refunded' ? 'btn-red' : (v.status === 'staged' ? 'btn-blue' : 'btn-purple');
+            const tag = v.status === 'refunded' ? '退費' : (v.status === 'staged' ? '待 $' + v.due.toLocaleString() : '$' + v.due.toLocaleString());
             return '<button type="button" class="' + cls + '" style="padding:4px 10px;font-size:12px;" onclick="openExistingWalkin(\'' + v.id + '\')">臨-' + v.no + ' ' + tag + '</button>';
           }).join('');
       }
@@ -961,6 +990,7 @@
             regFee: existing.regFee, copayFee: existing.copayFee, medFee: existing.medFee,
             spItems: existing.spItems.slice(), cashPaid: existing.cashPaid, spOpen: false
           };
+          document.getElementById('stagedBanner').classList.add('hidden');
           document.getElementById('refundConfirmText').textContent = labelOf(existing) + ' 已結清 $' + existing.due.toLocaleString() + '，要辦理退費嗎？';
           document.getElementById('refundConfirmBox').classList.remove('hidden');
           document.getElementById('cashManualInput').value = existing.cashPaid || '';
@@ -975,6 +1005,7 @@
         document.getElementById('refundConfirmBox').classList.add('hidden');
         const defaultReg = isWalkin ? 0 : (state.vipMode ? 100 : 150);
         const defaultCopay = isWalkin ? 0 : 50;
+        const isStaged = !!(existing && existing.status === 'staged');
         state.draft = {
           id: id, session: session, no: no, isWalkin: isWalkin,
           regFee: existing ? existing.regFee : defaultReg,
@@ -982,16 +1013,28 @@
           medFee: existing ? existing.medFee : 0,
           spItems: existing ? existing.spItems.slice() : [],
           cashPaid: 0,
-          spOpen: !!isWalkin
+          spOpen: !!isWalkin && !isStaged
         };
         document.getElementById('regCustom').value = '';
         document.getElementById('copayCustom').value = '';
-        document.getElementById('zeroReason').value = '';
+        document.getElementById('zeroReason').value = isStaged ? (existing.zeroReason || '') : '';
         document.getElementById('cashManualInput').value = '';
+        document.getElementById('stagedBanner').classList.toggle('hidden', !isStaged);
+        if (isStaged) {
+          document.getElementById('stagedBannerText').textContent =
+            '已帶入暫存應收 $' + existing.due.toLocaleString() + (existing.stagedAt ? '（' + existing.stagedAt + '）' : '') + '，輸入現金即可結清';
+        }
         document.getElementById('appMain').classList.add('hidden');
         document.getElementById('checkoutShell').classList.remove('hidden');
         document.getElementById('patientPane').classList.remove('flipped');
         renderCheckout();
+
+        if (isStaged) {
+          setTimeout(function () {
+            const inp = document.getElementById('cashManualInput');
+            if (inp) inp.focus();
+          }, 80);
+        }
       }
 
       window.openWalkin = function () {
@@ -1002,6 +1045,7 @@
       window.closeCheckout = function () {
         state.pendingRefundId = null;
         document.getElementById('refundConfirmBox').classList.add('hidden');
+        document.getElementById('stagedBanner').classList.add('hidden');
         document.getElementById('checkoutShell').classList.add('hidden');
         document.getElementById('appMain').classList.remove('hidden');
         renderMain();
@@ -1112,6 +1156,8 @@
         const due = draftDue();
         const diff = d.cashPaid - due;
         const vipReg = state.vipMode ? 100 : 150;
+        const existing = state.visits[d.id];
+        const isStaged = !!(existing && existing.status === 'staged');
 
         if (!skipInputSync) {
           document.getElementById('cashManualInput').value = d.cashPaid > 0 ? d.cashPaid : '';
@@ -1152,6 +1198,7 @@
         // 上方病患區自動換行明細膠囊
         const chips = [];
         chips.push('<span class="chip">' + labelOf(d) + '</span>');
+        if (isStaged) chips.push('<span class="chip staged">待收暫存</span>');
         if (!d.isWalkin) {
           chips.push('<span class="chip">掛號 $' + d.regFee + '</span>');
           chips.push('<span class="chip">部分負擔 $' + d.copayFee + '</span>');
@@ -1199,6 +1246,41 @@
 
         document.getElementById('zeroReasonBox').classList.toggle('hidden', due !== 0);
       }
+
+      window.stageDraft = function () {
+        if (state.locked) {
+          showToast('今日已鎖帳', 'err');
+          return;
+        }
+        const d = state.draft;
+        const due = draftDue();
+        if (due === 0 && !document.getElementById('zeroReason').value) {
+          showToast('應收 $0 請先選擇原因', 'warn');
+          return;
+        }
+        const now = new Date().toTimeString().slice(0, 8);
+        state.visits[d.id] = {
+          id: d.id, session: d.session, no: d.no, isWalkin: d.isWalkin,
+          status: 'staged',
+          regFee: d.regFee, copayFee: d.copayFee, medFee: d.medFee,
+          spItems: d.spItems.slice(),
+          due: due, cashPaid: 0, change: 0,
+          zeroReason: due === 0 ? document.getElementById('zeroReason').value : '',
+          stagedAt: now
+        };
+        showToast(labelOf(d) + ' 已暫存應收 $' + due.toLocaleString(), 'ok');
+        closeCheckout();
+      };
+
+      window.clearStaged = function () {
+        const d = state.draft;
+        const existing = state.visits[d.id];
+        if (existing && existing.status === 'staged') {
+          delete state.visits[d.id];
+          showToast(labelOf(d) + ' 已移除暫存');
+        }
+        closeCheckout();
+      };
 
       window.confirmCheckout = function () {
         if (state.locked) {
@@ -1311,10 +1393,14 @@
           if (!state.visits['M-' + i]) missing.push('早診 ' + i + '號');
         }
 
+        const stagedList = Object.values(state.visits).filter(function (v) { return v.status === 'staged'; });
+        const stagedSum = stagedList.reduce(function (a, b) { return a + b.due; }, 0);
+
         const largeSuspects = state.timeline.filter(function (t) { return t.large && !t.isRefund && t.due > 0; });
         document.getElementById('closeResult').innerHTML =
           '<div>實盤總額：<strong>$' + counted.toLocaleString() + '</strong> ｜ 系統應有現金：<strong>$' + expected.toLocaleString() + '</strong> ｜ 差額：<strong style="color:' + (diff === 0 ? 'var(--green)' : 'var(--red)') + '">' + (diff >= 0 ? '+' : '') + '$' + diff.toLocaleString() + '</strong></div>' +
           '<div style="font-size:13px;margin-top:4px;">三方比對：App 淨收 <strong>$' + (expected - FLOAT_CASH).toLocaleString() + '</strong> ／ HIS 報表 <strong>$' + his.toLocaleString() + '</strong> ／ 實盤淨收 <strong>$' + (counted - FLOAT_CASH).toLocaleString() + '</strong></div>' +
+          '<div style="font-size:13px;margin-top:4px;">待收暫存單：<strong style="color:' + (stagedList.length ? 'var(--blue)' : 'var(--green)') + '">' + (stagedList.length ? stagedList.map(labelOf).join('、') + '（共 $' + stagedSum.toLocaleString() + '，未計入應有現金）' : '無') + '</strong></div>' +
           '<div style="font-size:13px;margin-top:4px;">跳號偵測：<strong style="color:' + (missing.length ? 'var(--amber)' : 'var(--green)') + '">' + (missing.length ? missing.join('、') : '無缺號') + '</strong></div>' +
           '<div style="font-size:13px;margin-top:4px;">大額／找零可疑時段：' + (largeSuspects.length ? largeSuspects.map(function (s) { return s.time + ' (' + s.text + ')'; }).join('；') : '無') + '</div>' +
           '<div style="font-size:13px;margin-top:4px;">鎖帳狀態：<strong>' + (state.locked ? '🔒 已鎖定' : '🔓 未鎖定') + '</strong></div>';
