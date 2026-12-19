@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>診所櫃檯防呆收銀系統</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --dark: #0b1324;
+      --dark-2: #172540;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .hidden { display: none !important; }
+
+    /* 浮動 Toast 提示（取代 alert / confirm / prompt） */
+    .toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      background: var(--dark);
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      max-width: 92vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.warn { background: #78350f; border-color: #f59e0b; color: #fef3c7; }
+    .toast.err  { background: #7f1d1d; border-color: #ef4444; color: #fee2e2; }
+    .toast.ok   { background: #064e3b; border-color: #10b981; color: #d1fae5; }
+
+    /* 通用表單與按鈕 */
+    button, input, select {
+      font-family: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      font-size: 14px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      padding: 7px 11px;
+      background: #fff;
+      color: var(--ink);
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    input[type="number"], input[type="password"] {
+      background: #fff;
+      color: var(--ink);
+    }
+    .btn-primary { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-blue    { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-purple  { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .btn-red     { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-dark    { background: var(--dark-2); color: #fff; border-color: #334155; }
+
+    /* ==================== 主畫面：頂部統計列 ==================== */
+    .topbar {
+      background: var(--dark);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--green);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+    .stat-box {
+      background: var(--dark-2);
+      border: 1px solid #2b3f66;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: #cbd5e1;
+      min-width: 86px;
+    }
+    .stat-box strong { display: block; font-size: 15px; color: #34d399; margin-top: 1px; }
+    .stat-box strong.sky { color: #38bdf8; }
+    .stat-box strong.pur { color: #c4b5fd; }
+
+    .vip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #451a03;
+      color: #fde68a;
+      border: 1px solid #f59e0b;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .vip-pill.off {
+      background: #1e293b;
+      color: #cbd5e1;
+      border-color: #475569;
+    }
+
+    /* 主內容與分頁 */
+    .main { max-width: 1280px; margin: 0 auto; padding: 12px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+
+    .grid-layout { display: grid; grid-template-columns: 1fr 340px; gap: 12px; align-items: start; }
+    @media (max-width: 900px) { .grid-layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .session-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+
+    /* 號碼牆 */
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 6px;
+    }
+    .num-btn {
+      padding: 8px 4px;
+      text-align: center;
+      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      line-height: 1.25;
+      min-height: 54px;
+    }
+    .num-btn .no { font-size: 16px; font-weight: 800; display: block; }
+    .num-btn .sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .num-btn.paid      { background: var(--green-soft); border-color: var(--green); color: #065f46; }
+    .num-btn.has-sp    { background: var(--purple-soft); border-color: var(--purple); color: #4c1d95; }
+    .num-btn.cancelled { background: #f1f5f9; color: #94a3b8; border-style: dashed; }
+    .num-btn.refunded  { background: var(--red-soft); border-color: var(--red); color: #991b1b; }
+
+    /* 臨櫃純買藥列表 */
+    .walkin-strip {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* 即時時間軸 */
+    .timeline-list {
+      max-height: 540px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .tl-item {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      background: #f8fafc;
+    }
+    .tl-item:hover { border-color: var(--blue); }
+    .tl-item.flag { border-color: var(--amber); background: var(--amber-soft); }
+    .tl-item.refund { border-color: var(--red); background: var(--red-soft); }
+
+    /* ==================== 雙視窗結帳（免滑動 100dvh） ==================== */
+    .checkout-shell {
+      height: 100dvh;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* 上方病患檢視區（深色主題、約 34dvh、自動換行無橫向捲動） */
+    .patient-pane {
+      flex: 0 0 auto;
+      max-height: 34dvh;
+      background: var(--dark);
+      color: #fff;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      border-bottom: 3px solid #14b8a6;
+    }
+    .patient-pane.flipped { transform: rotate(180deg); }
+    .patient-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      flex: 1;
+    }
+    .chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .chip.sp { background: rgba(124, 58, 237, 0.42); border-color: rgba(196, 181, 253, 0.6); }
+    .money-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      text-align: center;
+    }
+    .money-box {
+      background: var(--dark-2);
+      border: 1px solid #2b3f66;
+      border-radius: 9px;
+      padding: 5px 4px;
+    }
+    .money-box small { display: block; font-size: 11px; color: #cbd5e1; }
+    .money-box strong { font-size: 20px; font-weight: 900; display: block; line-height: 1.2; }
+    .money-box.short { background: #450a0a; border-color: #ef4444; }
+    .money-box.ok    { background: #064e3b; border-color: #10b981; }
+    .change-visual {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .denom-pill {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 12px;
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #f59e0b;
+    }
+
+    /* 下方櫃檯操作區（淺色主題、剩餘高度內免滑動） */
+    .counter-pane {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 7px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    /* 醒目左右分欄櫃檯找零看板 */
+    .counter-banner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: stretch;
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 6px 8px;
+      flex-shrink: 0;
+    }
+    .banner-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      font-size: 13px;
+      color: #334155;
+      font-weight: 700;
+    }
+    .banner-left strong { font-size: 16px; color: var(--ink); font-weight: 900; }
+    .banner-right {
+      min-width: 148px;
+      border-radius: 9px;
+      padding: 5px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--green-soft);
+      border: 2px solid var(--green);
+      color: #065f46;
+    }
+    .banner-right.is-change {
+      background: var(--amber-soft);
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .banner-right.is-short {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: #991b1b;
+    }
+    .banner-right .big-change {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.5px;
+      white-space: nowrap;
+    }
+    .banner-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3px;
+      margin-top: 2px;
+    }
+    .banner-pill {
+      background: rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* 健保 / 自費按鈕群 */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .section-head strong { color: var(--ink); }
+    .row-reg   { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .row-copay { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .row-3     { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .row-4     { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .pick-btn  { padding: 5px 3px; font-size: 12px; line-height: 1.15; }
+    .pick-btn.active   { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .pick-btn.vip-hint { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+    .sp-btn    { background: var(--purple-soft); border-color: #ddd6fe; color: #5b21b6; }
+    .sp-btn.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+    /* 手動輸入為主的現金區 */
+    .cash-area {
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      border-radius: 10px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .cash-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .cash-input-row label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #9a3412;
+      white-space: nowrap;
+    }
+    .cash-manual-input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 10px;
+      font-size: 20px;
+      font-weight: 900;
+      border: 2px solid #fb923c;
+      border-radius: 8px;
+      color: var(--ink);
+      background: #fff;
+    }
+    .cash-quick-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+    .cash-btn {
+      background: #fff;
+      border: 1.5px solid #fb923c;
+      color: #9a3412;
+      padding: 6px 2px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .cash-btn.exact {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .cash-util-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 6px;
+    }
+
+    .inline-confirm {
+      background: var(--red-soft);
+      border: 1.5px solid var(--red);
+      color: #991b1b;
+      border-radius: 9px;
+      padding: 6px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .footer-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 2fr;
+      gap: 7px;
+      margin-top: auto;
+      flex-shrink: 0;
+    }
+
+    /* ==================== 打烊盲盤與抓鬼 ==================== */
+    .denom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 8px;
+    }
+    .denom-card {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px;
+      background: #f8fafc;
+    }
+    .denom-card input { width: 100%; padding: 6px; margin-top: 4px; font-weight: 800; font-size: 15px; }
+    .unlock-box {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: var(--red-soft);
+      border: 1px solid var(--red);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    pre {
+      background: var(--dark);
+      color: #a7f3d0;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      overflow: auto;
+      max-height: 62vh;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 浮動 Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ==================== 主畫面 ==================== -->
+  <div id="appMain">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">脈</div>
+        <div>
+          <div style="font-weight:900;font-size:15px;">診所櫃檯防呆收銀系統</div>
+          <div style="font-size:12px;color:#cbd5e1;">純現金・無零用金・備用金 $3,000・<span id="lockBadge">營業中</span></div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat-box">健保合計<strong id="sumNhi" class="sky">$0</strong></div>
+        <div class="stat-box">自費合計<strong id="sumSp" class="pur">$0</strong></div>
+        <div class="stat-box">今日總收現<strong id="sumTotal">$0</strong></div>
+      </div>
+      <button id="vipToggle" class="vip-pill" onclick="toggleVip()">開幕 VIP：ON ($100+$50)</button>
+    </header>
+
+    <main class="main">
+      <div class="tabs">
+        <button id="tabPos" class="tab active" onclick="switchTab('pos')">櫃檯收銀</button>
+        <button id="tabClose" class="tab" onclick="switchTab('close')">打烊盲盤與抓鬼</button>
+        <button id="tabJson" class="tab" onclick="switchTab('json')">Firebase JSON</button>
+      </div>
+
+      <!-- 櫃檯收銀 -->
+      <section id="viewPos" class="grid-layout">
+        <div class="card">
+          <div class="session-bar">
+            <button id="sessM" class="btn-dark" onclick="setSession('M')">早診 (1–49)</button>
+            <button id="sessA" onclick="setSession('A')">午診 (50–99)</button>
+            <button id="sessE" onclick="setSession('E')">晚診 (101–150)</button>
+            <button class="btn-purple" onclick="openWalkin()">+ 臨櫃純買藥</button>
+          </div>
+          <div class="legend">
+            <span>⬜ 未結帳</span>
+            <span>🟩 已結清</span>
+            <span>🟪 含自費</span>
+            <span>⬜ 退掛</span>
+            <span>🟥 退費</span>
+          </div>
+          <div id="numGrid" class="num-grid"></div>
+          <div id="walkinStrip" class="walkin-strip hidden"></div>
+        </div>
+
+        <aside class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>即時時間軸（CCTV 對照）</strong>
+            <span id="tlCount" style="font-size:12px;color:var(--muted);font-weight:700;">0 筆</span>
+          </div>
+          <div id="timelineList" class="timeline-list"></div>
+        </aside>
+      </section>
+
+      <!-- 打烊盲盤與抓鬼 -->
+      <section id="viewClose" class="card hidden">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center;">
+          <strong>打烊盲盤計數器（送出前不提示系統應有金額）</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button onclick="presetCount('even')">測試：平帳</button>
+            <button onclick="presetCount('short400')">測試：短少 $400</button>
+            <button onclick="presetCount('short1000')">測試：短少 $1,000</button>
+          </div>
+        </div>
+        <div id="denomGrid" class="denom-grid"></div>
+        <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <label style="font-weight:700;font-size:13px;">HIS 報表實收：
+            <input id="hisInput" type="number" min="0" value="0" style="width:120px;padding:6px;" oninput="renderClose()" />
+          </label>
+          <button class="btn-primary" onclick="lockDay()">確認鎖帳</button>
+          <div id="unlockBox" class="unlock-box hidden">
+            <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 1234" style="width:92px;padding:5px;" onkeydown="if(event.key==='Enter')unlockDay()" />
+            <button class="btn-red" onclick="unlockDay()">解鎖</button>
+          </div>
+        </div>
+        <div id="closeResult" style="margin-top:12px;padding:12px;border-radius:10px;background:#f8fafc;border:1px solid var(--line);font-size:14px;line-height:1.6;"></div>
+      </section>
+
+      <!-- Firebase JSON -->
+      <section id="viewJson" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>即時 Firebase JSON 快照</strong>
+          <button class="btn-blue" onclick="copyJson()">一鍵複製 JSON</button>
+        </div>
+        <pre id="jsonOutput"></pre>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== 雙視窗免滑動結帳（100dvh） ==================== -->
+  <div id="checkoutShell" class="checkout-shell hidden">
+    <!-- 上方：病患檢視區（深色主題） -->
+    <div id="patientPane" class="patient-pane">
+      <div class="patient-top">
+        <div id="chips" class="chips"></div>
+        <button class="btn-dark" style="padding:4px 9px;font-size:12px;flex-shrink:0;" onclick="toggleFlip()">🔄 180° 翻轉</button>
+      </div>
+      <div class="money-strip">
+        <div class="money-box"><small>應收總計</small><strong id="pDue">$0</strong></div>
+        <div class="money-box"><small>已收現金</small><strong id="pPaid">$0</strong></div>
+        <div id="pChangeBox" class="money-box"><small id="pChangeLabel">應找零錢</small><strong id="pChange">$0</strong></div>
+      </div>
+      <div id="pChangeVisual" class="change-visual"></div>
+    </div>
+
+    <!-- 下方：櫃檯操作區（淺色主題） -->
+    <div class="counter-pane">
+      <!-- 左右分欄醒目找零看板 -->
+      <div class="counter-banner">
+        <div class="banner-left">
+          <div>應收 <strong id="cDue">$0</strong></div>
+          <div>已收 <strong id="cPaid">$0</strong></div>
+        </div>
+        <div id="cChangeBox" class="banner-right">
+          <div id="cChangeText" class="big-change">剛好 $0</div>
+          <div id="cChangeCoins" class="banner-pills"></div>
+        </div>
+      </div>
+
+      <!-- 健保拆分區：掛號費 + 部分負擔 + 藥費天數 -->
+      <div id="nhiSection">
+        <div class="section-head">
+          <span><strong>掛號費</strong>（VIP 預設 $100）</span>
+          <input id="regCustom" type="number" min="0" step="10" placeholder="自訂" style="width:74px;padding:2px 6px;font-size:12px;" oninput="setCustomReg(this.value)" />
+        </div>
+        <div id="regBtns" class="row-reg"></div>
+
+        <div class="section-head" style="margin-top:4px;">
+          <span><strong>部分負擔</strong>（預設 $50）</span>
+          <input id="copayCustom" type="number" min="0" step="10" placeholder="自訂" style="width:74px;padding:2px 6px;font-size:12px;" oninput="setCustomCopay(this.value)" />
+        </div>
+        <div id="copayBtns" class="row-copay"></div>
+
+        <div class="section-head" style="margin-top:4px;">
+          <span><strong>藥費部分負擔（天數）</strong></span>
+        </div>
+        <div id="medBtns" class="row-3"></div>
+      </div>
+
+      <!-- 自費區（預設收合，臨櫃自動展開） -->
+      <div id="spSection" class="hidden">
+        <div class="section-head">
+          <strong style="color:var(--purple);">自費多筆累加（最小 $5）</strong>
+          <button style="padding:3px 9px;font-size:12px;" onclick="toggleSpSection(false)">完成自費</button>
+        </div>
+        <div id="spBtns" class="row-4"></div>
+        <div style="display:flex;gap:6px;margin-top:5px;">
+          <input id="spManual" type="number" min="5" step="5" placeholder="自訂金額 (最小 $5，5 的倍數)" style="flex:1;padding:5px 8px;" onkeydown="if(event.key==='Enter')addManualSp()" />
+          <button class="btn-purple" onclick="addManualSp()">+ 加入</button>
+          <button onclick="clearSp()">清空</button>
+        </div>
+        <div id="spListText" style="font-size:12px;color:var(--purple);margin-top:3px;font-weight:700;"></div>
+      </div>
+
+      <!-- 現金輸入區（手動輸入為主） -->
+      <div class="cash-area">
+        <div class="cash-input-row">
+          <label for="cashManualInput">實收現金 $</label>
+          <input id="cashManualInput" class="cash-manual-input" type="number" min="0" step="1" inputmode="numeric" placeholder="手動輸入實收金額" oninput="onCashManualInput(this.value)" />
+        </div>
+        <div class="cash-quick-row">
+          <button class="cash-btn exact" onclick="setExact()">剛好</button>
+          <button class="cash-btn" onclick="addCash(40)">40</button>
+          <button class="cash-btn" onclick="addCash(50)">50</button>
+          <button class="cash-btn" onclick="addCash(100)">100</button>
+          <button class="cash-btn" onclick="addCash(200)">200</button>
+          <button class="cash-btn" onclick="addCash(1000)">1000</button>
+        </div>
+        <div class="cash-util-row">
+          <button style="padding:5px 8px;font-size:12px;" onclick="resetCash()">清除</button>
+          <button id="toggleSpBtn" class="btn-purple" style="padding:5px 8px;font-size:12px;" onclick="toggleSpSection(true)">+ 自費項目</button>
+        </div>
+      </div>
+
+      <!-- $0 原因選擇 -->
+      <div id="zeroReasonBox" class="hidden" style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700;">
+        <span>$0 原因：</span>
+        <select id="zeroReason" style="padding:4px 8px;flex:1;">
+          <option value="">請選擇 $0 結清原因</option>
+          <option value="療程扣次">療程扣次</option>
+          <option value="福保/員工">福保/員工</option>
+          <option value="其他 $0">其他 $0</option>
+        </select>
+      </div>
+
+      <!-- 頁內退費確認列（無 confirm） -->
+      <div id="refundConfirmBox" class="inline-confirm hidden">
+        <span id="refundConfirmText"></span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-red" style="padding:5px 10px;font-size:12px;" onclick="executeRefund()">確認退費</button>
+          <button style="padding:5px 10px;font-size:12px;" onclick="cancelRefundConfirm()">取消</button>
+        </div>
+      </div>
+
+      <!-- 底部操作列 -->
+      <div class="footer-bar">
+        <button onclick="closeCheckout()">← 返回</button>
+        <button onclick="markCancelled()">退掛</button>
+        <button class="btn-primary" onclick="confirmCheckout()">✅ 確認結清並還卡</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const FLOAT_CASH = 3000;
+      const REG_PRESETS = [0, 50, 100, 150];
+      const COPAY_PRESETS = [0, 50, 100, 150, 200];
+      const MED_PRESETS = [
+        { label: '無/1-2天 $0', val: 0 },
+        { label: '3-5天 +$20', val: 20 },
+        { label: '6-7天 +$40', val: 40 },
+        { label: '8-10天 +$60', val: 60 },
+        { label: '11-13天 +$80', val: 80 },
+        { label: '14天 +$100', val: 100 }
+      ];
+      const SP_PRESETS = [
+        { name: '耗材', price: 5 },
+        { name: '耗材', price: 10 },
+        { name: '自費', price: 50 },
+        { name: '科中', price: 100 },
+        { name: '敷貼/雷射', price: 250 },
+        { name: '丹田灸', price: 300 },
+        { name: '無健保針', price: 400 },
+        { name: '埋線', price: 550 },
+        { name: '敷貼療程', price: 700 },
+        { name: '減重藥', price: 750 },
+        { name: '顏面針', price: 800 },
+        { name: '二代/減重', price: 1200 },
+        { name: '顏面6次', price: 4800 },
+        { name: '埋線療程', price: 5500 },
+        { name: '美顏/減重', price: 12000 }
+      ];
+      const DENOMS = [1000, 500, 100, 50, 10, 5, 1];
+
+      const state = {
+        vipMode: true,
+        session: 'M',
+        locked: false,
+        pendingRefundId: null,
+        visits: {},
+        timeline: [],
+        currentId: null,
+        draft: {
+          id: null, session: 'M', no: 1, isWalkin: false,
+          regFee: 100, copayFee: 50, medFee: 0,
+          spItems: [], cashPaid: 0, spOpen: false
+        },
+        toastTimer: null
+      };
+
+      function showToast(msg, type) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'toast' + (type ? ' ' + type : '');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2400);
+      }
+
+      function labelOf(v) {
+        if (v.isWalkin) return '臨-' + v.no;
+        const map = { M: '早診', A: '午診', E: '晚診' };
+        return (map[v.session] || '') + ' ' + v.no + '號';
+      }
+
+      function seedDemo() {
+        const demo = [
+          {
+            id: 'M-1', session: 'M', no: 1, isWalkin: false, status: 'paid',
+            regFee: 100, copayFee: 50, medFee: 40,
+            spItems: [{ name: '耗材', price: 5 }],
+            cashPaid: 200, time: '09:05:12', large: false
+          },
+          {
+            id: 'M-2', session: 'M', no: 2, isWalkin: false, status: 'paid',
+            regFee: 100, copayFee: 50, medFee: 20,
+            spItems: [{ name: '二代/減重', price: 1200 }],
+            cashPaid: 1500, time: '09:18:40', large: false
+          },
+          {
+            id: 'M-6', session: 'M', no: 6, isWalkin: false, status: 'paid',
+            regFee: 100, copayFee: 50, medFee: 0,
+            spItems: [{ name: '美顏/減重', price: 12000 }],
+            cashPaid: 12500, time: '09:52:03', large: true
+          }
+        ];
+        // 早診 3 號刻意留空，供打烊跳號偵測測試
+        demo.forEach(function (d) {
+          const spSum = d.spItems.reduce(function (a, b) { return a + b.price; }, 0);
+          const due = d.regFee + d.copayFee + d.medFee + spSum;
+          const change = Math.max(0, d.cashPaid - due);
+          state.visits[d.id] = Object.assign({}, d, { due: due, change: change });
+          state.timeline.unshift({
+            id: d.id,
+            time: d.time,
+            due: due,
+            cashPaid: d.cashPaid,
+            change: change,
+            large: d.large,
+            isRefund: false,
+            text: labelOf(d) + ' 收 $' + due.toLocaleString()
+          });
+        });
+      }
+
+      window.toggleVip = function () {
+        state.vipMode = !state.vipMode;
+        const btn = document.getElementById('vipToggle');
+        btn.textContent = state.vipMode ? '開幕 VIP：ON ($100+$50)' : '開幕 VIP：OFF ($150+$50)';
+        btn.classList.toggle('off', !state.vipMode);
+        showToast(state.vipMode ? '已切換：開幕 VIP ($100+$50)' : '已切換：一般收費 ($150+$50)', 'ok');
+        renderMain();
+      };
+
+      window.switchTab = function (tab) {
+        const tabs = ['pos', 'close', 'json'];
+        tabs.forEach(function (t) {
+          const cap = t.charAt(0).toUpperCase() + t.slice(1);
+          document.getElementById('view' + cap).classList.toggle('hidden', t !== tab);
+          document.getElementById('tab' + cap).classList.toggle('active', t === tab);
+        });
+        if (tab === 'close') renderClose();
+        if (tab === 'json') renderJson();
+      };
+
+      window.setSession = function (s) {
+        state.session = s;
+        ['M', 'A', 'E'].forEach(function (k) {
+          document.getElementById('sess' + k).className = (k === s) ? 'btn-dark' : '';
+        });
+        renderGrid();
+      };
+
+      function rangeOf(s) {
+        if (s === 'M') return [1, 49];
+        if (s === 'A') return [50, 99];
+        return [101, 150];
+      }
+
+      function renderMain() {
+        let nhi = 0;
+        let sp = 0;
+        let total = 0;
+        Object.values(state.visits).forEach(function (v) {
+          if (v.status === 'paid') {
+            nhi += v.regFee + v.copayFee + v.medFee;
+            sp += v.spItems.reduce(function (a, b) { return a + b.price; }, 0);
+            total += v.due;
+          }
+        });
+        document.getElementById('sumNhi').textContent = '$' + nhi.toLocaleString();
+        document.getElementById('sumSp').textContent = '$' + sp.toLocaleString();
+        document.getElementById('sumTotal').textContent = '$' + total.toLocaleString();
+        document.getElementById('lockBadge').textContent = state.locked ? '🔒 已鎖帳' : '營業中';
+        renderGrid();
+        renderWalkins();
+        renderTimeline();
+      }
+
+      function renderGrid() {
+        const range = rangeOf(state.session);
+        const grid = document.getElementById('numGrid');
+        grid.innerHTML = '';
+        for (let n = range[0]; n <= range[1]; n++) {
+          const id = state.session + '-' + n;
+          const v = state.visits[id];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'num-btn';
+          let sub = '未結';
+          if (v) {
+            if (v.status === 'paid') {
+              btn.classList.add(v.spItems.length ? 'has-sp' : 'paid');
+              sub = '$' + v.due.toLocaleString();
+            } else if (v.status === 'cancelled') {
+              btn.classList.add('cancelled');
+              sub = '退掛';
+            } else if (v.status === 'refunded') {
+              btn.classList.add('refunded');
+              sub = '退費';
+            }
+          }
+          btn.innerHTML = '<span class="no">' + n + '</span><span class="sub">' + sub + '</span>';
+          btn.onclick = (function (visitId, sess, num) {
+            return function () { openCheckout(visitId, sess, num, false); };
+          })(id, state.session, n);
+          grid.appendChild(btn);
+        }
+      }
+
+      function renderWalkins() {
+        const strip = document.getElementById('walkinStrip');
+        const walkins = Object.values(state.visits).filter(function (v) { return v.isWalkin; });
+        if (!walkins.length) {
+          strip.classList.add('hidden');
+          strip.innerHTML = '';
+          return;
+        }
+        strip.classList.remove('hidden');
+        strip.innerHTML = '<span style="font-size:12px;color:var(--muted);font-weight:700;">臨櫃：</span>' +
+          walkins.map(function (v) {
+            const cls = v.status === 'refunded' ? 'btn-red' : 'btn-purple';
+            const tag = v.status === 'refunded' ? '退費' : '$' + v.due.toLocaleString();
+            return '<button type="button" class="' + cls + '" style="padding:4px 10px;font-size:12px;" onclick="openExistingWalkin(\'' + v.id + '\')">臨-' + v.no + ' ' + tag + '</button>';
+          }).join('');
+      }
+
+      window.openExistingWalkin = function (id) {
+        const v = state.visits[id];
+        if (!v) return;
+        openCheckout(v.id, v.session, v.no, true);
+      };
+
+      function renderTimeline() {
+        const box = document.getElementById('timelineList');
+        document.getElementById('tlCount').textContent = state.timeline.length + ' 筆';
+        if (!state.timeline.length) {
+          box.innerHTML = '<div style="color:var(--muted);font-size:13px;">尚無交易紀錄</div>';
+          return;
+        }
+        box.innerHTML = state.timeline.map(function (t) {
+          const cls = t.isRefund ? 'refund' : (t.large ? 'flag' : '');
+          const sub = t.isRefund
+            ? '退費紀錄'
+            : ('收 $' + t.cashPaid.toLocaleString() + ' / 找 $' + t.change.toLocaleString() + (t.large ? ' · 大額標記' : '') + '（點此退費）');
+          return '<div class="tl-item ' + cls + '" onclick="requestRefund(\'' + t.id + '\')">' +
+            '<div><strong>' + t.time + '</strong> · ' + t.text + '</div>' +
+            '<div style="color:var(--muted);margin-top:2px;">' + sub + '</div>' +
+            '</div>';
+        }).join('');
+      }
+
+      function openCheckout(id, session, no, isWalkin) {
+        if (state.locked) {
+          showToast('今日已鎖帳，需管理者解鎖', 'err');
+          return;
+        }
+        const existing = state.visits[id];
+        state.currentId = id;
+        if (existing && existing.status === 'paid') {
+          state.pendingRefundId = id;
+          state.draft = {
+            id: existing.id, session: existing.session, no: existing.no, isWalkin: existing.isWalkin,
+            regFee: existing.regFee, copayFee: existing.copayFee, medFee: existing.medFee,
+            spItems: existing.spItems.slice(), cashPaid: existing.cashPaid, spOpen: false
+          };
+          document.getElementById('refundConfirmText').textContent = labelOf(existing) + ' 已結清 $' + existing.due.toLocaleString() + '，要辦理退費嗎？';
+          document.getElementById('refundConfirmBox').classList.remove('hidden');
+          document.getElementById('cashManualInput').value = existing.cashPaid || '';
+          document.getElementById('appMain').classList.add('hidden');
+          document.getElementById('checkoutShell').classList.remove('hidden');
+          document.getElementById('patientPane').classList.remove('flipped');
+          renderCheckout();
+          return;
+        }
+
+        state.pendingRefundId = null;
+        document.getElementById('refundConfirmBox').classList.add('hidden');
+        const defaultReg = isWalkin ? 0 : (state.vipMode ? 100 : 150);
+        const defaultCopay = isWalkin ? 0 : 50;
+        state.draft = {
+          id: id, session: session, no: no, isWalkin: isWalkin,
+          regFee: existing ? existing.regFee : defaultReg,
+          copayFee: existing ? existing.copayFee : defaultCopay,
+          medFee: existing ? existing.medFee : 0,
+          spItems: existing ? existing.spItems.slice() : [],
+          cashPaid: 0,
+          spOpen: !!isWalkin
+        };
+        document.getElementById('regCustom').value = '';
+        document.getElementById('copayCustom').value = '';
+        document.getElementById('zeroReason').value = '';
+        document.getElementById('cashManualInput').value = '';
+        document.getElementById('appMain').classList.add('hidden');
+        document.getElementById('checkoutShell').classList.remove('hidden');
+        document.getElementById('patientPane').classList.remove('flipped');
+        renderCheckout();
+      }
+
+      window.openWalkin = function () {
+        const count = Object.values(state.visits).filter(function (v) { return v.isWalkin; }).length + 1;
+        openCheckout('W-' + count, state.session, count, true);
+      };
+
+      window.closeCheckout = function () {
+        state.pendingRefundId = null;
+        document.getElementById('refundConfirmBox').classList.add('hidden');
+        document.getElementById('checkoutShell').classList.add('hidden');
+        document.getElementById('appMain').classList.remove('hidden');
+        renderMain();
+      };
+
+      window.toggleFlip = function () {
+        document.getElementById('patientPane').classList.toggle('flipped');
+      };
+
+      window.toggleSpSection = function (open) {
+        state.draft.spOpen = open;
+        renderCheckout();
+      };
+
+      window.setDraftReg = function (v) {
+        state.draft.regFee = v;
+        document.getElementById('regCustom').value = '';
+        renderCheckout();
+      };
+
+      window.setDraftCopay = function (v) {
+        state.draft.copayFee = v;
+        document.getElementById('copayCustom').value = '';
+        renderCheckout();
+      };
+
+      window.setDraftMed = function (v) {
+        state.draft.medFee = v;
+        renderCheckout();
+      };
+
+      window.addDraftSp = function (name, price) {
+        state.draft.spItems.push({ name: name, price: price });
+        renderCheckout();
+      };
+
+      window.setCustomReg = function (val) {
+        state.draft.regFee = Math.max(0, Number(val || 0));
+        renderCheckout();
+      };
+
+      window.setCustomCopay = function (val) {
+        state.draft.copayFee = Math.max(0, Number(val || 0));
+        renderCheckout();
+      };
+
+      window.addManualSp = function () {
+        const inp = document.getElementById('spManual');
+        const val = Number(inp.value);
+        if (!val || val < 5 || val % 5 !== 0) {
+          showToast('請輸入 5 元以上的 5 的倍數', 'warn');
+          return;
+        }
+        state.draft.spItems.push({ name: '自訂', price: val });
+        inp.value = '';
+        renderCheckout();
+      };
+
+      window.clearSp = function () {
+        state.draft.spItems = [];
+        renderCheckout();
+      };
+
+      window.onCashManualInput = function (val) {
+        const num = Math.max(0, Math.floor(Number(val || 0)));
+        state.draft.cashPaid = num;
+        renderCheckout(true);
+      };
+
+      window.setExact = function () {
+        state.draft.cashPaid = draftDue();
+        document.getElementById('cashManualInput').value = state.draft.cashPaid || '';
+        renderCheckout();
+      };
+
+      window.addCash = function (n) {
+        state.draft.cashPaid = (state.draft.cashPaid || 0) + n;
+        document.getElementById('cashManualInput').value = state.draft.cashPaid;
+        renderCheckout();
+      };
+
+      window.resetCash = function () {
+        state.draft.cashPaid = 0;
+        document.getElementById('cashManualInput').value = '';
+        renderCheckout();
+      };
+
+      function draftDue() {
+        const sp = state.draft.spItems.reduce(function (a, b) { return a + b.price; }, 0);
+        return state.draft.regFee + state.draft.copayFee + state.draft.medFee + sp;
+      }
+
+      function breakdownChange(amount) {
+        let rem = Math.floor(amount);
+        const out = [];
+        DENOMS.forEach(function (d) {
+          const c = Math.floor(rem / d);
+          if (c > 0) {
+            out.push('$' + d + '×' + c);
+            rem %= d;
+          }
+        });
+        return out;
+      }
+
+      function renderCheckout(skipInputSync) {
+        const d = state.draft;
+        const due = draftDue();
+        const diff = d.cashPaid - due;
+        const vipReg = state.vipMode ? 100 : 150;
+
+        if (!skipInputSync) {
+          document.getElementById('cashManualInput').value = d.cashPaid > 0 ? d.cashPaid : '';
+        }
+
+        document.getElementById('regBtns').innerHTML = REG_PRESETS.map(function (v) {
+          const vipCls = (v === vipReg) ? 'vip-hint' : '';
+          const actCls = (d.regFee === v) ? 'active' : '';
+          return '<button type="button" class="pick-btn ' + vipCls + ' ' + actCls + '" onclick="setDraftReg(' + v + ')">$' + v + '</button>';
+        }).join('');
+
+        document.getElementById('copayBtns').innerHTML = COPAY_PRESETS.map(function (v) {
+          const vipCls = (v === 50) ? 'vip-hint' : '';
+          const actCls = (d.copayFee === v) ? 'active' : '';
+          return '<button type="button" class="pick-btn ' + vipCls + ' ' + actCls + '" onclick="setDraftCopay(' + v + ')">$' + v + '</button>';
+        }).join('');
+
+        document.getElementById('medBtns').innerHTML = MED_PRESETS.map(function (m) {
+          return '<button type="button" class="pick-btn ' + (d.medFee === m.val ? 'active' : '') + '" onclick="setDraftMed(' + m.val + ')">' + m.label + '</button>';
+        }).join('');
+
+        document.getElementById('spSection').classList.toggle('hidden', !d.spOpen);
+        document.getElementById('nhiSection').classList.toggle('hidden', d.spOpen);
+        document.getElementById('toggleSpBtn').textContent = d.spOpen ? '返回健保' : (d.spItems.length ? '+ 自費 (' + d.spItems.length + ')' : '+ 自費項目');
+        document.getElementById('toggleSpBtn').onclick = function () { toggleSpSection(!d.spOpen); };
+
+        document.getElementById('spBtns').innerHTML = SP_PRESETS.map(function (p) {
+          return '<button type="button" class="pick-btn sp-btn" onclick="addDraftSp(\'' + p.name + '\',' + p.price + ')">$' + p.price + '<br><small>' + p.name + '</small></button>';
+        }).join('');
+
+        const merged = {};
+        d.spItems.forEach(function (i) { merged[i.name] = (merged[i.name] || 0) + i.price; });
+        const spChips = Object.keys(merged).map(function (k) {
+          return '<span class="chip sp">' + k + ' $' + merged[k].toLocaleString() + '</span>';
+        });
+        document.getElementById('spListText').textContent = '已加自費：' + (d.spItems.length ? d.spItems.map(function (i) { return '$' + i.price; }).join(' + ') : '無');
+
+        // 上方病患區自動換行明細膠囊
+        const chips = [];
+        chips.push('<span class="chip">' + labelOf(d) + '</span>');
+        if (!d.isWalkin) {
+          chips.push('<span class="chip">掛號 $' + d.regFee + '</span>');
+          chips.push('<span class="chip">部分負擔 $' + d.copayFee + '</span>');
+          if (d.medFee > 0) chips.push('<span class="chip">藥費 $' + d.medFee + '</span>');
+        }
+        document.getElementById('chips').innerHTML = chips.concat(spChips).join('');
+
+        // 雙方金額更新
+        document.getElementById('pDue').textContent = '$' + due.toLocaleString();
+        document.getElementById('pPaid').textContent = '$' + d.cashPaid.toLocaleString();
+        document.getElementById('cDue').textContent = '$' + due.toLocaleString();
+        document.getElementById('cPaid').textContent = '$' + d.cashPaid.toLocaleString();
+
+        const pBox = document.getElementById('pChangeBox');
+        const cBox = document.getElementById('cChangeBox');
+        const chList = diff > 0 ? breakdownChange(diff) : [];
+
+        if (diff < 0) {
+          const shortAmt = Math.abs(diff).toLocaleString();
+          pBox.className = 'money-box short';
+          cBox.className = 'banner-right is-short';
+          document.getElementById('pChangeLabel').textContent = '尚缺金額';
+          document.getElementById('pChange').textContent = '$' + shortAmt;
+          document.getElementById('cChangeText').textContent = '尚缺 $' + shortAmt;
+          document.getElementById('pChangeVisual').innerHTML = '<span style="color:#fca5a5;font-weight:700;">尚缺 $' + shortAmt + '，請輸入實收現金</span>';
+          document.getElementById('cChangeCoins').innerHTML = '';
+        } else if (diff === 0) {
+          pBox.className = 'money-box ok';
+          cBox.className = 'banner-right';
+          document.getElementById('pChangeLabel').textContent = '應找零錢';
+          document.getElementById('pChange').textContent = '$0';
+          document.getElementById('cChangeText').textContent = '剛好 $0';
+          document.getElementById('pChangeVisual').innerHTML = '<span style="color:#6ee7b7;font-weight:700;">金額剛好，免找零</span>';
+          document.getElementById('cChangeCoins').innerHTML = '';
+        } else {
+          const chAmt = diff.toLocaleString();
+          pBox.className = 'money-box ok';
+          cBox.className = 'banner-right is-change';
+          document.getElementById('pChangeLabel').textContent = '應找零錢';
+          document.getElementById('pChange').textContent = '$' + chAmt;
+          document.getElementById('cChangeText').textContent = '找零 $' + chAmt;
+          document.getElementById('pChangeVisual').innerHTML = chList.map(function (x) { return '<span class="denom-pill">' + x + '</span>'; }).join('');
+          document.getElementById('cChangeCoins').innerHTML = chList.map(function (x) { return '<span class="banner-pill">' + x + '</span>'; }).join('');
+        }
+
+        document.getElementById('zeroReasonBox').classList.toggle('hidden', due !== 0);
+      }
+
+      window.confirmCheckout = function () {
+        if (state.locked) {
+          showToast('今日已鎖帳', 'err');
+          return;
+        }
+        const d = state.draft;
+        const due = draftDue();
+        if (due === 0 && !document.getElementById('zeroReason').value) {
+          showToast('應收 $0 請先選擇原因', 'warn');
+          return;
+        }
+        if (d.cashPaid < due) {
+          showToast('已收現金不足（尚缺 $' + (due - d.cashPaid).toLocaleString() + '）', 'warn');
+          return;
+        }
+
+        const now = new Date().toTimeString().slice(0, 8);
+        const change = d.cashPaid - due;
+        const large = due >= 2000 || d.cashPaid >= 1000;
+        const record = {
+          id: d.id, session: d.session, no: d.no, isWalkin: d.isWalkin,
+          status: 'paid', regFee: d.regFee, copayFee: d.copayFee, medFee: d.medFee,
+          spItems: d.spItems.slice(), due: due, cashPaid: d.cashPaid, change: change,
+          large: large, time: now
+        };
+        state.visits[d.id] = record;
+        state.timeline.unshift({
+          id: d.id, time: now, due: due, cashPaid: d.cashPaid,
+          change: change, large: large, isRefund: false,
+          text: labelOf(record) + ' 收 $' + due.toLocaleString()
+        });
+        showToast(labelOf(record) + ' 已結清 $' + due.toLocaleString(), 'ok');
+        closeCheckout();
+      };
+
+      window.markCancelled = function () {
+        const d = state.draft;
+        state.visits[d.id] = {
+          id: d.id, session: d.session, no: d.no, isWalkin: d.isWalkin,
+          status: 'cancelled', regFee: 0, copayFee: 0, medFee: 0, spItems: [],
+          due: 0, cashPaid: 0, change: 0
+        };
+        showToast(labelOf(d) + ' 已標記退掛');
+        closeCheckout();
+      };
+
+      window.requestRefund = function (id) {
+        if (state.locked) {
+          showToast('今日已鎖帳，無法退費', 'err');
+          return;
+        }
+        const v = state.visits[id];
+        if (!v || v.status !== 'paid') return;
+        openCheckout(id, v.session, v.no, v.isWalkin);
+      };
+
+      window.cancelRefundConfirm = function () {
+        state.pendingRefundId = null;
+        document.getElementById('refundConfirmBox').classList.add('hidden');
+        closeCheckout();
+      };
+
+      window.executeRefund = function () {
+        const id = state.pendingRefundId;
+        const v = state.visits[id];
+        if (!v || v.status !== 'paid') return;
+        v.status = 'refunded';
+        const now = new Date().toTimeString().slice(0, 8);
+        state.timeline.unshift({
+          id: id, time: now, due: -v.due, cashPaid: 0, change: 0,
+          large: true, isRefund: true,
+          text: labelOf(v) + ' 退費 -$' + v.due.toLocaleString()
+        });
+        showToast(labelOf(v) + ' 已退費 -$' + v.due.toLocaleString(), 'warn');
+        closeCheckout();
+      };
+
+      function systemCash() {
+        let net = 0;
+        Object.values(state.visits).forEach(function (v) {
+          if (v.status === 'paid') net += v.due;
+        });
+        return FLOAT_CASH + net;
+      }
+
+      window.renderClose = function () {
+        const box = document.getElementById('denomGrid');
+        if (!box.dataset.ready) {
+          box.innerHTML = DENOMS.map(function (d) {
+            return '<div class="denom-card"><strong>$' + d + '</strong>' +
+              '<input type="number" min="0" value="0" data-d="' + d + '" oninput="renderClose()" /></div>';
+          }).join('');
+          box.dataset.ready = '1';
+        }
+        const inputs = Array.prototype.slice.call(box.querySelectorAll('input'));
+        const counted = inputs.reduce(function (sum, inp) {
+          return sum + Number(inp.value || 0) * Number(inp.dataset.d);
+        }, 0);
+        const expected = systemCash();
+        const diff = counted - expected;
+        const his = Number(document.getElementById('hisInput').value || 0);
+
+        const mNos = Object.values(state.visits)
+          .filter(function (v) { return v.session === 'M' && !v.isWalkin; })
+          .map(function (v) { return v.no; });
+        const maxM = mNos.length ? Math.max.apply(null, mNos) : 0;
+        const missing = [];
+        for (let i = 1; i <= maxM; i++) {
+          if (!state.visits['M-' + i]) missing.push('早診 ' + i + '號');
+        }
+
+        const largeSuspects = state.timeline.filter(function (t) { return t.large && !t.isRefund && t.due > 0; });
+        document.getElementById('closeResult').innerHTML =
+          '<div>實盤總額：<strong>$' + counted.toLocaleString() + '</strong> ｜ 系統應有現金：<strong>$' + expected.toLocaleString() + '</strong> ｜ 差額：<strong style="color:' + (diff === 0 ? 'var(--green)' : 'var(--red)') + '">' + (diff >= 0 ? '+' : '') + '$' + diff.toLocaleString() + '</strong></div>' +
+          '<div style="font-size:13px;margin-top:4px;">三方比對：App 淨收 <strong>$' + (expected - FLOAT_CASH).toLocaleString() + '</strong> ／ HIS 報表 <strong>$' + his.toLocaleString() + '</strong> ／ 實盤淨收 <strong>$' + (counted - FLOAT_CASH).toLocaleString() + '</strong></div>' +
+          '<div style="font-size:13px;margin-top:4px;">跳號偵測：<strong style="color:' + (missing.length ? 'var(--amber)' : 'var(--green)') + '">' + (missing.length ? missing.join('、') : '無缺號') + '</strong></div>' +
+          '<div style="font-size:13px;margin-top:4px;">大額／找零可疑時段：' + (largeSuspects.length ? largeSuspects.map(function (s) { return s.time + ' (' + s.text + ')'; }).join('；') : '無') + '</div>' +
+          '<div style="font-size:13px;margin-top:4px;">鎖帳狀態：<strong>' + (state.locked ? '🔒 已鎖定' : '🔓 未鎖定') + '</strong></div>';
+      };
+
+      window.presetCount = function (mode) {
+        const expected = systemCash();
+        let target = expected;
+        if (mode === 'short400') target = expected - 400;
+        if (mode === 'short1000') target = expected - 1000;
+        const inputs = Array.prototype.slice.call(document.querySelectorAll('#denomGrid input'));
+        inputs.forEach(function (i) { i.value = 0; });
+        let rem = Math.max(0, target);
+        inputs.forEach(function (inp) {
+          const d = Number(inp.dataset.d);
+          inp.value = Math.floor(rem / d);
+          rem %= d;
+        });
+        renderClose();
+        showToast('已套用模擬盤點金額', 'ok');
+      };
+
+      window.lockDay = function () {
+        state.locked = true;
+        document.getElementById('unlockBox').classList.remove('hidden');
+        showToast('今日帳務已鎖定', 'ok');
+        renderMain();
+        renderClose();
+      };
+
+      window.unlockDay = function () {
+        const pin = document.getElementById('pinInput').value;
+        if (pin === '1234') {
+          state.locked = false;
+          document.getElementById('pinInput').value = '';
+          document.getElementById('unlockBox').classList.add('hidden');
+          showToast('管理者已解鎖', 'ok');
+          renderMain();
+          renderClose();
+        } else {
+          showToast('PIN 碼錯誤（測試碼：1234）', 'err');
+        }
+      };
+
+      function renderJson() {
+        document.getElementById('jsonOutput').textContent = JSON.stringify({
+          config: {
+            vipMode: state.vipMode,
+            defaultReg: state.vipMode ? 100 : 150,
+            defaultCopay: 50,
+            floatCash: FLOAT_CASH,
+            locked: state.locked
+          },
+          daily_visits: state.visits,
+          daily_timeline: state.timeline
+        }, null, 2);
+      }
+
+      window.copyJson = function () {
+        const text = document.getElementById('jsonOutput').textContent;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('已複製 JSON 至剪貼簿', 'ok');
+        } catch (e) {
+          showToast('複製失敗，請手動選取', 'err');
+        }
+        document.body.removeChild(ta);
+      };
+
+      try {
+        seedDemo();
+        renderMain();
+      } catch (err) {
+        showToast('初始化失敗：' + (err && err.message ? err.message : '未知錯誤'), 'err');
+      }
+    })();
+  </script>
+</body>
+</html>
