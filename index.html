@@ -560,102 +560,235 @@
     .denom-card .denom-count { font-size: 22px; font-weight: 900; color: var(--ink); margin-top: 4px; }
 
 
-    /* 看診前快選視窗（身分別 + 內科/針灸） */
+    /* 看診前快選視窗（單一畫面免上下滑：身分別分類 + 內科/針灸1/針灸2~6） */
     .quick-modal-overlay {
       position: fixed;
       inset: 0;
       z-index: 9600;
-      background: rgba(11, 19, 36, 0.62);
+      background: rgba(11, 19, 36, 0.68);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: 6px;
     }
     .quick-modal-sheet {
       width: 100%;
-      max-width: 640px;
-      max-height: 92dvh;
-      overflow-y: auto;
+      max-width: 760px;
+      height: calc(100dvh - 12px);
+      max-height: 760px;
+      overflow: hidden;
       background: #fff;
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 14px 40px rgba(0,0,0,0.32);
+      border-radius: 14px;
+      padding: 8px 9px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.34);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 5px;
     }
     .qm-head {
+      flex: 0 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       border-bottom: 1.5px solid var(--line);
-      padding-bottom: 8px;
+      padding-bottom: 5px;
+    }
+    .qm-head strong {
+      font-size: 15px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .qm-head button {
+      padding: 3px 9px;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .qm-step-block {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .qm-id-section {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .qm-step-title {
+      flex: 0 0 auto;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.15;
     }
     .qm-type-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 5px;
     }
     .qm-type-btn {
-      padding: 10px 6px;
+      padding: 6px 3px;
       border: 2px solid var(--line);
-      border-radius: 10px;
+      border-radius: 9px;
       background: #f8fafc;
       color: var(--ink);
       text-align: center;
-      line-height: 1.25;
+      line-height: 1.18;
     }
-    .qm-type-btn strong { display: block; font-size: 15px; }
-    .qm-type-btn small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .qm-type-btn strong { display: block; font-size: 14px; font-weight: 900; }
+    .qm-type-btn small { display: block; font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 1px; }
     .qm-type-btn.active {
       background: var(--blue-soft);
       border-color: var(--blue);
       color: #1e40af;
     }
+    .qm-type-btn.active small { color: #1d4ed8; }
+    #qmIdentityGroups {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .qm-cat-block {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .qm-cat-block.rows-1 { flex: 1 1 0; }
+    .qm-cat-block.rows-2 { flex: 2 1 0; }
     .qm-cat-title {
-      font-size: 12px;
+      flex: 0 0 auto;
+      font-size: 10.5px;
       font-weight: 800;
       color: var(--muted);
-      margin: 6px 0 4px;
+      line-height: 1.15;
+      margin: 0;
     }
     .qm-id-grid {
+      flex: 1 1 0;
+      min-height: 0;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 6px;
+      gap: 4px;
     }
+    .qm-id-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .qm-id-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .qm-id-grid.rows-1 { grid-template-rows: 1fr; }
+    .qm-id-grid.rows-2 { grid-template-rows: repeat(2, 1fr); }
     .qm-id-btn {
-      padding: 8px 8px;
+      min-height: 0;
+      height: 100%;
+      padding: 3px 4px;
       border: 1.5px solid var(--line);
-      border-radius: 9px;
+      border-radius: 8px;
       background: #fff;
-      text-align: left;
-      line-height: 1.25;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      line-height: 1.15;
+      overflow: hidden;
     }
-    .qm-id-btn .id-name { font-size: 13px; font-weight: 800; color: var(--ink); display: block; }
-    .qm-id-btn .id-meta { font-size: 11px; color: var(--muted); font-weight: 600; display: block; margin-top: 2px; }
+    .qm-id-btn .id-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: block;
+      width: 100%;
+      word-break: keep-all;
+    }
+    .qm-id-btn .id-meta {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+      display: block;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
     .qm-id-btn.active {
       background: var(--amber-soft);
       border-color: var(--amber);
       box-shadow: inset 0 0 0 1px var(--amber);
     }
+    .qm-id-btn.active .id-name { color: #78350f; }
     .qm-preview {
+      flex: 0 0 auto;
       background: var(--dark);
       color: #fff;
-      border-radius: 10px;
-      padding: 9px 12px;
+      border-radius: 9px;
+      padding: 6px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 13px;
+      gap: 8px;
+      min-height: 44px;
     }
-    .qm-preview strong { color: #34d399; font-size: 18px; }
+    .qm-preview-left {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    #qmSummaryText {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #f8fafc;
+    }
+    #qmNoteText {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fcd34d;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .qm-preview strong {
+      color: #34d399;
+      font-size: 20px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
     .qm-footer {
+      flex: 0 0 auto;
       display: grid;
       grid-template-columns: 1fr 2fr;
-      gap: 8px;
+      gap: 7px;
+    }
+    .qm-footer button {
+      padding: 8px 6px;
+      font-size: 14px;
+    }
+    @media (max-height: 620px) {
+      .quick-modal-sheet { padding: 6px 8px; gap: 4px; }
+      .qm-type-btn { padding: 4px 2px; }
+      .qm-type-btn strong { font-size: 13px; }
+      .qm-id-btn { padding: 2px 3px; }
+      .qm-id-btn .id-name { font-size: 11px; }
+      .qm-id-btn .id-meta { font-size: 9.5px; margin-top: 1px; }
+      .qm-preview { padding: 4px 9px; min-height: 38px; }
+      .qm-preview strong { font-size: 18px; }
+      .qm-footer button { padding: 6px 4px; font-size: 13px; }
+    }
+    @media (min-width: 720px) {
+      .quick-modal-sheet { padding: 12px 14px; gap: 7px; }
+      .qm-head strong { font-size: 17px; }
+      .qm-type-btn { padding: 9px 6px; }
+      .qm-type-btn strong { font-size: 16px; }
+      .qm-type-btn small { font-size: 11.5px; }
+      .qm-cat-title { font-size: 12px; }
+      .qm-id-btn .id-name { font-size: 13.5px; }
+      .qm-id-btn .id-meta { font-size: 11px; }
+      #qmSummaryText { font-size: 13.5px; }
+      #qmNoteText { font-size: 11.5px; }
     }
 
     .blind-keypad-overlay {
@@ -932,7 +1065,7 @@
 
         <div class="section-head" style="margin-top:3px;">
           <span><strong>部分負擔</strong>（僅 $0 / $50）</span>
-          <input id="copayCustom" type="number" min="0" step="10" placeholder="自訂" style="width:70px;padding:2px 6px;font-size:11.5px;" oninput="setCustomCopay(this.value)" />
+          <input id="copayCustom" type="number" min="0" step="10" placeholder="手改" title="員工/眷屬可手動修改" style="width:66px;padding:2px 6px;font-size:11.5px;" oninput="setCustomCopay(this.value)" />
         </div>
         <div id="copayBtns" class="row-copay"></div>
 
@@ -1017,39 +1150,42 @@
   </div>
 
 
-  <!-- 點擊看診號碼時的快選視窗（身分別分類 + 內科/針灸1/針灸2~6） -->
+  <!-- 點擊看診號碼時的快選視窗（單一畫面免上下滑） -->
   <div id="quickSelectOverlay" class="quick-modal-overlay hidden" onclick="if(event.target===this)closeQuickSelect()">
     <div class="quick-modal-sheet">
       <div class="qm-head">
-        <strong id="qmTitle" style="font-size:17px;">早診 1號｜選擇就診項目與身分別</strong>
+        <strong id="qmTitle">早診 1號｜選擇項目與身分</strong>
         <button type="button" onclick="closeQuickSelect()">✕</button>
       </div>
 
-      <div>
-        <div class="qm-cat-title" style="margin-top:0;">1. 選擇就診項目（必選）</div>
+      <div class="qm-step-block">
+        <div class="qm-step-title">1. 就診項目（預設：內科）</div>
         <div class="qm-type-row">
           <button type="button" id="qmTypeMed" class="qm-type-btn active" onclick="selectVisitType('med')">
             <strong>內科</strong>
-            <small>依身分收費＋7天藥費</small>
+            <small>依身分＋7天藥</small>
           </button>
           <button type="button" id="qmTypeAcu1" class="qm-type-btn" onclick="selectVisitType('acu1')">
             <strong>針灸 1</strong>
-            <small>掛號＋部分負擔・藥0天</small>
+            <small>掛號＋部分·藥0</small>
           </button>
           <button type="button" id="qmTypeAcu26" class="qm-type-btn" onclick="selectVisitType('acu26')">
             <strong>針灸 2～6</strong>
-            <small>只收掛號費・藥0天</small>
+            <small>只收掛號·藥0</small>
           </button>
         </div>
       </div>
 
-      <div>
-        <div class="qm-cat-title">2. 選擇身分別（預設：VIP）</div>
+      <div class="qm-id-section">
+        <div id="qmIdStepTitle" class="qm-step-title">2. 身分別（預設：VIP）</div>
         <div id="qmIdentityGroups"></div>
       </div>
 
       <div class="qm-preview">
-        <div id="qmSummaryText">VIP｜內科</div>
+        <div class="qm-preview-left">
+          <div id="qmSummaryText">VIP｜內科</div>
+          <div id="qmNoteText"></div>
+        </div>
         <strong id="qmPreviewTotal">$190</strong>
       </div>
 
@@ -1106,36 +1242,44 @@
       const IDENTITY_CATEGORIES = [
         {
           title: '常用身分',
+          cols: 3,
+          rows: 1,
           items: [
-            { id: 'vip', name: 'VIP', reg: 100, copay: 50, med: true, note: '檢視備註' },
-            { id: 'general', name: '健保一般身分', reg: 150, copay: 50, med: true, note: '' },
-            { id: 'contract', name: '特約', reg: 100, copay: 50, med: true, note: '每次需出示特約身分' }
+            { id: 'vip', name: 'VIP', shortName: 'VIP', reg: 100, copay: 50, med: true, note: '檢視備註' },
+            { id: 'general', name: '健保一般身分', shortName: '健保一般身分', reg: 150, copay: 50, med: true, note: '' },
+            { id: 'contract', name: '特約', shortName: '特約', reg: 100, copay: 50, med: true, note: '每次需出示特約身分' }
           ]
         },
         {
           title: '優惠／敬老／兒科',
+          cols: 3,
+          rows: 1,
           items: [
-            { id: 'senior65', name: '健保年滿65歲以上', reg: 50, copay: 50, med: true, note: '' },
-            { id: 'disability', name: '身心障礙者', reg: 50, copay: 50, med: true, note: '須檢視手冊' },
-            { id: 'under3', name: '3歲以下', reg: 150, copay: 0, med: false, note: '' }
+            { id: 'senior65', name: '健保年滿65歲以上', shortName: '健保65歲以上', reg: 50, copay: 50, med: true, note: '' },
+            { id: 'disability', name: '身心障礙者', shortName: '身心障礙者', reg: 50, copay: 50, med: true, note: '須檢視手冊' },
+            { id: 'under3', name: '3歲以下', shortName: '3歲以下', reg: 150, copay: 0, med: false, note: '' }
           ]
         },
         {
           title: '免部分負擔／專案',
+          cols: 3,
+          rows: 2,
           items: [
-            { id: 'welfare', name: '福保', reg: 0, copay: 0, med: false, note: '健保卡註記、不手改' },
-            { id: 'major', name: '重大傷病', reg: 150, copay: 0, med: false, note: '需檢視IC卡內容' },
-            { id: 'vet_u65', name: '65歲以下榮民', reg: 150, copay: 0, med: false, note: '健保卡註記不手改' },
-            { id: 'vet_o65', name: '65歲以上榮民', reg: 50, copay: 0, med: false, note: '健保卡註記不手改' },
-            { id: 'work_inj', name: '職災傷病', reg: 150, copay: 0, med: false, note: '須檢視職災單' },
-            { id: 'alt_serv', name: '替代役男', reg: 150, copay: 0, med: false, note: '需出示服役證明' }
+            { id: 'welfare', name: '福保', shortName: '福保', reg: 0, copay: 0, med: false, note: '健保卡註記、不手改' },
+            { id: 'major', name: '重大傷病', shortName: '重大傷病', reg: 150, copay: 0, med: false, note: '需檢視IC卡內容' },
+            { id: 'vet_u65', name: '65歲以下榮民', shortName: '65歲以下榮民', reg: 150, copay: 0, med: false, note: '健保卡註記不手改' },
+            { id: 'vet_o65', name: '65歲以上榮民', shortName: '65歲以上榮民', reg: 50, copay: 0, med: false, note: '健保卡註記不手改' },
+            { id: 'work_inj', name: '職災傷病', shortName: '職災傷病', reg: 150, copay: 0, med: false, note: '須檢視職災單' },
+            { id: 'alt_serv', name: '替代役男', shortName: '替代役男', reg: 150, copay: 0, med: false, note: '需出示服役證明' }
           ]
         },
         {
-          title: '員工／眷屬',
+          title: '員工／眷屬（部分負擔／藥費可手改・自費打折）',
+          cols: 2,
+          rows: 1,
           items: [
-            { id: 'staff_fam', name: '員工眷屬(備註)', reg: 0, copay: 0, med: false, note: '需備註身分(可手改)' },
-            { id: 'staff', name: '醫院員工/醫院醫師', reg: 0, copay: 0, med: false, note: '需備註身分(可手改)' }
+            { id: 'staff_fam', name: '員工眷屬(備註)', shortName: '員工眷屬(備註)', reg: 0, copay: 0, med: false, manual: true, note: '需備註身分（部分/藥費可手改・自費打折）' },
+            { id: 'staff', name: '醫院員工/醫院醫師', shortName: '醫院員工/醫師', reg: 0, copay: 0, med: false, manual: true, note: '需備註身分（部分/藥費可手改・自費打折）' }
           ]
         }
       ];
@@ -1459,11 +1603,11 @@
         let copayFee = info.copay;
         let medFee = 0;
         if (visitType === 'med') {
-          medFee = info.med ? 40 : 0; // 7天藥費 = $40
+          medFee = info.med ? 40 : 0; // 內科預設 7天藥費 = $40（僅適用需收藥費身分）
         } else if (visitType === 'acu1') {
-          medFee = 0;
+          medFee = 0; // 針灸1：掛號費 + 部分負擔，預設藥費 0 天
         } else if (visitType === 'acu26') {
-          copayFee = 0; // 針灸2~6只收掛號費
+          copayFee = 0; // 針灸2～6：只收掛號費，預設藥費 0 天
           medFee = 0;
         }
         return { info: info, regFee: regFee, copayFee: copayFee, medFee: medFee, total: regFee + copayFee + medFee };
@@ -1472,28 +1616,43 @@
       function renderQuickSelect() {
         const map = { M: '早診', A: '午診', E: '晚診' };
         document.getElementById('qmTitle').textContent =
-          (map[qmState.session] || '') + ' ' + qmState.no + '號｜選擇就診項目與身分別';
+          (map[qmState.session] || '') + ' ' + qmState.no + '號｜選擇項目與身分';
 
         document.getElementById('qmTypeMed').classList.toggle('active', qmState.visitType === 'med');
         document.getElementById('qmTypeAcu1').classList.toggle('active', qmState.visitType === 'acu1');
         document.getElementById('qmTypeAcu26').classList.toggle('active', qmState.visitType === 'acu26');
+        document.getElementById('qmIdStepTitle').textContent =
+          '2. 身分別（預設：' + (db.vipMode ? 'VIP' : '健保一般身分') + '）';
 
         document.getElementById('qmIdentityGroups').innerHTML = IDENTITY_CATEGORIES.map(function (cat) {
-          return '<div class="qm-cat-title">' + cat.title + '</div><div class="qm-id-grid">' +
+          return '<div class="qm-cat-block rows-' + cat.rows + '">' +
+            '<div class="qm-cat-title">' + cat.title + '</div>' +
+            '<div class="qm-id-grid cols-' + cat.cols + ' rows-' + cat.rows + '">' +
             cat.items.map(function (it) {
               const act = it.id === qmState.identityId ? ' active' : '';
+              const meta = it.manual
+                ? '掛$' + it.reg + ' 部手改 藥手改'
+                : ('掛' + it.reg + ' 部' + it.copay + ' 藥' + (it.med ? '收' : '0'));
               return '<button type="button" class="qm-id-btn' + act + '" onclick="selectIdentity(\'' + it.id + '\')">' +
-                '<span class="id-name">' + it.name + '</span>' +
-                '<span class="id-meta">掛$' + it.reg + '｜部$' + it.copay + '｜藥' + (it.med ? '收' : '0') + '</span>' +
+                '<span class="id-name">' + (it.shortName || it.name) + '</span>' +
+                '<span class="id-meta">' + meta + '</span>' +
                 '</button>';
             }).join('') +
-            '</div>';
+            '</div></div>';
         }).join('');
 
         const calc = computeQuickFees(qmState.identityId, qmState.visitType);
-        const typeLabel = qmState.visitType === 'med' ? '內科(7天藥)' : (qmState.visitType === 'acu1' ? '針灸1(0天藥)' : '針灸2～6(只收掛號)');
+        const typeLabel = qmState.visitType === 'med' ? '內科(7天)' : (qmState.visitType === 'acu1' ? '針灸1(0天)' : '針灸2～6(僅掛號)');
         document.getElementById('qmSummaryText').textContent =
-          calc.info.name + '｜' + typeLabel + '（掛$' + calc.regFee + ' + 部$' + calc.copayFee + ' + 藥$' + calc.medFee + '）';
+          calc.info.name + '｜' + typeLabel + '（掛$' + calc.regFee + '+部$' + calc.copayFee + '+藥$' + calc.medFee + '）';
+        const noteEl = document.getElementById('qmNoteText');
+        if (calc.info.note) {
+          noteEl.textContent = '※ ' + calc.info.note;
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.textContent = '';
+          noteEl.classList.add('hidden');
+        }
         document.getElementById('qmPreviewTotal').textContent = '$' + calc.total.toLocaleString();
       }
 
@@ -1502,7 +1661,13 @@
           showToast('此日期已鎖帳，需管理者解鎖', 'err');
           return;
         }
-        qmState = { id: id, session: session, no: no, identityId: 'vip', visitType: 'med' };
+        qmState = {
+          id: id,
+          session: session,
+          no: no,
+          identityId: db.vipMode ? 'vip' : 'general',
+          visitType: 'med'
+        };
         renderQuickSelect();
         document.getElementById('quickSelectOverlay').classList.remove('hidden');
       };
@@ -1528,6 +1693,7 @@
           regFee: calc.regFee,
           copayFee: calc.copayFee,
           medFee: calc.medFee,
+          identityId: calc.info.id,
           identityName: calc.info.name,
           visitTypeLabel: qmState.visitType === 'med' ? '內科' : (qmState.visitType === 'acu1' ? '針灸1' : '針灸2～6')
         });
@@ -1548,6 +1714,9 @@
           state.draft = {
             id: existing.id, session: existing.session, no: existing.no, isWalkin: existing.isWalkin,
             regFee: existing.regFee, copayFee: existing.copayFee, medFee: existing.medFee,
+            identityId: existing.identityId || '',
+            identityName: existing.identityName || '',
+            visitTypeLabel: existing.visitTypeLabel || '',
             spItems: existing.spItems.slice(), cashPaid: existing.cashPaid, spOpen: false
           };
           document.getElementById('stagedBanner').classList.add('hidden');
@@ -1570,6 +1739,7 @@
           regFee: preset ? preset.regFee : (existing ? existing.regFee : defaultReg),
           copayFee: preset ? preset.copayFee : (existing ? existing.copayFee : defaultCopay),
           medFee: preset ? preset.medFee : (existing ? existing.medFee : 0),
+          identityId: preset ? (preset.identityId || '') : (existing && existing.identityId ? existing.identityId : ''),
           identityName: preset ? preset.identityName : (existing && existing.identityName ? existing.identityName : ''),
           visitTypeLabel: preset ? preset.visitTypeLabel : (existing && existing.visitTypeLabel ? existing.visitTypeLabel : ''),
           spItems: existing ? existing.spItems.slice() : [],
@@ -1578,7 +1748,9 @@
         };
         document.getElementById('regCustom').value = '';
         document.getElementById('copayCustom').value = '';
-        document.getElementById('zeroReason').value = isStaged ? (existing.zeroReason || '') : '';
+        const autoZeroReason = (preset && (preset.identityId === 'welfare' || preset.identityId === 'staff_fam' || preset.identityId === 'staff') && (preset.regFee + preset.copayFee + preset.medFee) === 0)
+          ? '福保/員工' : '';
+        document.getElementById('zeroReason').value = isStaged ? (existing.zeroReason || '') : autoZeroReason;
         document.getElementById('cashManualInput').value = '';
         document.getElementById('stagedBanner').classList.toggle('hidden', !isStaged);
         if (isStaged) {
@@ -1828,6 +2000,9 @@
           id: d.id, session: d.session, no: d.no, isWalkin: d.isWalkin,
           status: 'staged',
           regFee: d.regFee, copayFee: d.copayFee, medFee: d.medFee,
+          identityId: d.identityId || '',
+          identityName: d.identityName || '',
+          visitTypeLabel: d.visitTypeLabel || '',
           spItems: d.spItems.slice(),
           due: due, cashPaid: 0, change: 0,
           zeroReason: due === 0 ? document.getElementById('zeroReason').value : '',
@@ -1873,6 +2048,9 @@
         const record = {
           id: d.id, session: d.session, no: d.no, isWalkin: d.isWalkin,
           status: 'paid', regFee: d.regFee, copayFee: d.copayFee, medFee: d.medFee,
+          identityId: d.identityId || '',
+          identityName: d.identityName || '',
+          visitTypeLabel: d.visitTypeLabel || '',
           spItems: d.spItems.slice(), due: due, cashPaid: d.cashPaid, change: change,
           large: large, time: now
         };
@@ -1880,7 +2058,7 @@
         day.timeline.unshift({
           id: d.id, time: now, due: due, cashPaid: d.cashPaid,
           change: change, large: large, isRefund: false,
-          text: labelOf(record) + ' 收 $' + due.toLocaleString()
+          text: labelOf(record) + (record.identityName ? ' [' + record.identityName + (record.visitTypeLabel ? '·' + record.visitTypeLabel : '') + ']' : '') + ' 收 $' + due.toLocaleString()
         });
         saveDb();
         showToast(labelOf(record) + ' 已結清 $' + due.toLocaleString(), 'ok');
