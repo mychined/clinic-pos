@@ -2,7 +2,15 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1324" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="沐寬收銀" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <title>沐寬中醫診所｜櫃檯防呆收銀系統</title>
   <style>
     :root {
@@ -91,7 +99,7 @@
     .topbar {
       background: var(--dark);
       color: #fff;
-      padding: 10px 14px;
+      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -324,7 +332,7 @@
       flex: 0 0 66.667%;
       height: 66.667%;
       min-height: 0;
-      padding: 7px 10px 8px;
+      padding: 7px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
       display: flex;
       flex-direction: column;
       gap: 5px;
@@ -875,6 +883,206 @@
       background: #f1f5f9;
       font-weight: 800;
     }
+
+    /* 頂部連線狀態與控制群 */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+    }
+    .cloud-pill.online {
+      background: #064e3b;
+      color: #a7f3d0;
+      border-color: #10b981;
+    }
+    .cloud-pill.connecting {
+      background: #451a03;
+      color: #fde68a;
+      border-color: #f59e0b;
+    }
+    .cloud-pill.offline-warn {
+      background: #7c2d12;
+      color: #fed7aa;
+      border-color: #fb923c;
+    }
+    .cloud-pill.error {
+      background: #7f1d1d;
+      color: #fecaca;
+      border-color: #ef4444;
+    }
+    .presence-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      font-size: 12px;
+      color: #065f46;
+      font-weight: 700;
+    }
+    .presence-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #34d399;
+      color: #065f46;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .presence-tag.me {
+      background: #059669;
+      color: #fff;
+      border-color: #059669;
+    }
+    /* 號碼格多人編輯鎖提示 */
+    .num-btn { position: relative; }
+    .num-btn.remote-editing {
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+    }
+    .num-lock-badge {
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      background: #d97706;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+      line-height: 1.25;
+      max-width: 62px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .conflict-banner {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    /* 連線 / App 分頁卡片 */
+    .cloud-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .cloud-subcard {
+      background: #f8fafc;
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cloud-subcard h3 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .field-label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .field-label input[type="text"],
+    .field-label input[type="password"],
+    .field-label textarea {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+    .cloud-btn-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .status-kv {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 10px;
+      font-size: 12.5px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 9px 10px;
+    }
+    .status-kv span { color: var(--muted); font-weight: 700; }
+    .status-kv strong { color: var(--ink); word-break: break-all; }
+    .install-tip {
+      background: var(--blue-soft);
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+    .warn-box {
+      background: var(--amber-soft);
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      font-weight: 700;
+    }
+    .rules-pre {
+      background: var(--dark);
+      color: #a7f3d0;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      overflow-x: auto;
+      margin: 0;
+      line-height: 1.4;
+    }
+
     pre {
       background: var(--dark);
       color: #a7f3d0;
@@ -914,7 +1122,10 @@
         <div class="stat-box">自費合計<strong id="sumSp" class="pur">$0</strong></div>
         <div class="stat-box">當日總收現<strong id="sumTotal">$0</strong></div>
       </div>
-      <button id="vipToggle" class="vip-pill" onclick="toggleVip()">開幕 VIP：ON ($100+$50)</button>
+      <div class="top-actions">
+        <button id="cloudStatusBtn" type="button" class="cloud-pill" onclick="switchTab('cloud')">⚪ 單機模式</button>
+        <button id="vipToggle" class="vip-pill" onclick="toggleVip()">開幕 VIP：ON ($100+$50)</button>
+      </div>
     </header>
 
     <main class="main">
@@ -923,12 +1134,14 @@
         <button id="tabClose" class="tab" onclick="switchTab('close')">打烊盲盤與報表</button>
         <button id="tabHistory" class="tab" onclick="switchTab('history')">180天紀錄</button>
         <button id="tabJson" class="tab" onclick="switchTab('json')">資料備份 / JSON</button>
+        <button id="tabCloud" class="tab" onclick="switchTab('cloud')">🌐 連線 / App</button>
         <span id="retentionBadge" class="retention-badge">本機自動保留最近 180 天</span>
       </div>
 
       <!-- 櫃檯收銀 -->
       <section id="viewPos" class="grid-layout">
         <div class="card">
+          <div id="presenceStrip" class="presence-strip hidden"></div>
           <div class="session-bar">
             <button id="sessM" class="btn-dark" onclick="setSession('M')">早診 (1–49)</button>
             <button id="sessA" onclick="setSession('A')">午診 (50–99)</button>
@@ -969,7 +1182,7 @@
           </label>
           <button class="btn-primary" onclick="lockDay()">確認鎖帳</button>
           <div id="unlockBox" class="unlock-box hidden">
-            <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 1234" style="width:92px;padding:5px;" onkeydown="if(event.key==='Enter')unlockDay()" />
+            <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="輸入 PIN" style="width:92px;padding:5px;" onkeydown="if(event.key==='Enter')unlockDay()" />
             <button class="btn-red" onclick="unlockDay()">解鎖</button>
           </div>
         </div>
@@ -1021,6 +1234,90 @@
         </div>
         <pre id="jsonOutput"></pre>
       </section>
+
+      <!-- 連線 / App（PWA 安裝與 Firebase 多人即時連線） -->
+      <section id="viewCloud" class="card hidden">
+        <div class="cloud-grid">
+          <!-- 左：App 安裝 -->
+          <div class="cloud-subcard">
+            <h3>📲 安裝成 App（全螢幕獨立視窗）</h3>
+            <div class="status-kv">
+              <span>目前環境</span><strong id="pwaModeVal">瀏覽器模式</strong>
+              <span>離線快取</span><strong id="swStatusVal">準備中…</strong>
+            </div>
+            <div class="cloud-btn-row">
+              <button id="btnInstallPwa" type="button" class="btn-primary hidden" onclick="installPwa()">📲 一鍵安裝成 App</button>
+              <button type="button" onclick="refreshAppCache()">🔄 檢查更新 / 重載</button>
+            </div>
+            <div class="install-tip">
+              <strong>Android（Chrome）：</strong>右上角 <code>⋮</code> →「加到主畫面」或「安裝應用程式」。<br />
+              <strong>iPad / iPhone（Safari）：</strong>點「分享」圖示 →「加入主畫面」，開啟即為無網址列全螢幕 App。
+            </div>
+            <h3 style="margin-top:6px;">🔑 管理者鎖帳 PIN 碼</h3>
+            <div style="font-size:12px;color:var(--muted);font-weight:700;">預設 PIN 為 <code>1234</code>；連線模式下會同步至全診所裝置。</div>
+            <div class="cloud-btn-row" style="align-items:center;">
+              <input id="oldPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="舊 PIN" style="width:92px;padding:6px 8px;" />
+              <input id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="新 PIN (4–6碼)" style="width:124px;padding:6px 8px;" />
+              <button type="button" class="btn-dark" onclick="changeManagerPin()">修改 PIN</button>
+            </div>
+          </div>
+
+          <!-- 右：Firebase 多人即時連線 -->
+          <div class="cloud-subcard">
+            <h3>🌐 多人即時連線（Firebase Realtime Database）</h3>
+            <div class="status-kv">
+              <span>連線狀態</span><strong id="cloudDiagState">⚪ 單機模式（本機 localStorage）</strong>
+              <span>在線裝置</span><strong id="cloudDiagOnline">僅本機</strong>
+              <span>同步路徑</span><strong id="cloudDiagPath">—</strong>
+              <span>最後同步</span><strong id="cloudDiagSync">—</strong>
+            </div>
+            <label class="field-label">本機裝置／操作者名稱（顯示在時間軸與鎖號提示）
+              <input id="cloudDeviceName" type="text" maxlength="16" placeholder="例如：櫃檯A、店長鈺雯、院長iPad" />
+            </label>
+            <label class="field-label">診所代碼（同一個 Firebase 專案可區隔不同診所或測試區）
+              <input id="cloudClinicCode" type="text" maxlength="24" placeholder="預設：morewell" />
+            </label>
+            <label class="field-label">Firebase 連線設定（貼上 Database URL 或完整 firebaseConfig 皆可）
+              <textarea id="cloudConfigInput" rows="4" style="font-family:monospace;font-size:12px;" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app&#10;或貼上 Firebase Console 產生的 const firebaseConfig = { ... };"></textarea>
+            </label>
+            <label class="check-row">
+              <input id="cloudAnonAuth" type="checkbox" />
+              <span>啟用匿名登入（Anonymous Auth；若安全規則要求 <code>auth != null</code> 請勾選，需貼完整 firebaseConfig）</span>
+            </label>
+            <div class="cloud-btn-row">
+              <button type="button" class="btn-primary" onclick="saveAndConnectCloud()">🔗 儲存並啟用多人連線</button>
+              <button type="button" onclick="disconnectCloud()">🔌 切回單機模式</button>
+            </div>
+            <div class="cloud-btn-row">
+              <button type="button" class="btn-blue" onclick="requestUploadLocalToCloud()">📤 上傳本機資料至雲端</button>
+              <button type="button" onclick="manualPullAllCloud()">📥 拉取 180 天雲端資料</button>
+            </div>
+            <div id="cloudUploadConfirm" class="inline-confirm hidden">
+              <span>確定把本機現有紀錄合併上傳至雲端嗎？（不會覆蓋雲端其他診號）</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-blue" style="padding:4px 9px;font-size:12px;" onclick="confirmUploadLocalToCloud()">確定上傳</button>
+                <button type="button" style="padding:4px 9px;font-size:12px;" onclick="cancelUploadLocalToCloud()">取消</button>
+              </div>
+            </div>
+            <div id="cloudEmptyNotice" class="warn-box hidden"></div>
+          </div>
+        </div>
+
+        <!-- 安全規則範本 -->
+        <div class="cloud-subcard" style="margin-top:12px;">
+          <h3>🛡️ Firebase Realtime Database 安全規則範本（貼至 Rules 分頁）</h3>
+          <div style="font-size:12px;color:#475569;line-height:1.5;">
+            本系統<strong>不存病患姓名、身分證或電話</strong>（僅存診號、金額、身分別分類與時間軸）。<br />
+            建議正式營運啟用 <strong>Anonymous Auth（匿名登入）</strong> 並使用規則 B；快速測試階段可先用規則 A，但請避免長期完全開放。
+          </div>
+          <div class="cloud-btn-row">
+            <button type="button" onclick="copyRules('test')">複製規則 A（快速測試）</button>
+            <button type="button" class="btn-primary" onclick="copyRules('auth')">複製規則 B（正式推薦：需登入）</button>
+          </div>
+          <pre id="rulesPreview" class="rules-pre"></pre>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -1051,6 +1348,7 @@
         </div>
       </div>
 
+      <div id="checkoutConflictBanner" class="conflict-banner hidden"></div>
       <div id="stagedBanner" class="staged-banner hidden">
         <span id="stagedBannerText">此診號已暫存應收金額，直接按數字鍵盤輸入實收現金即可結清</span>
         <button type="button" style="padding:3px 8px;font-size:11.5px;" onclick="clearStaged()">移除暫存</button>
@@ -1157,6 +1455,7 @@
         <strong id="qmTitle">早診 1號｜選擇項目與身分</strong>
         <button type="button" onclick="closeQuickSelect()">✕</button>
       </div>
+      <div id="qmConflictBanner" class="conflict-banner hidden"></div>
 
       <div class="qm-step-block">
         <div class="qm-step-title">1. 就診項目（預設：內科）</div>
@@ -1235,8 +1534,105 @@
   <script>
     (function () {
       const STORAGE_KEY = 'morewell_tcm_pos_v1';
+      const CLOUD_CFG_KEY = 'morewell_tcm_pos_cloud_v1';
+      const DEVICE_ID_KEY = 'morewell_tcm_pos_device_v1';
       const RETENTION_DAYS = 180;
       const FLOAT_CASH = 3000;
+      const FIREBASE_SDK_VER = '10.14.1';
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getOrCreateDeviceId() {
+        let id = '';
+        try { id = localStorage.getItem(DEVICE_ID_KEY) || ''; } catch (e) {}
+        if (!id) {
+          id = 'd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+          try { localStorage.setItem(DEVICE_ID_KEY, id); } catch (e) {}
+        }
+        return id;
+      }
+
+      const DEVICE_ID = getOrCreateDeviceId();
+
+      function sanitizeClinicCode(code) {
+        const cleaned = String(code || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        return cleaned || 'morewell';
+      }
+
+      function makeEntryKey(ts) {
+        return String(ts || Date.now()) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function loadCloudSettings() {
+        const defaults = {
+          enabled: false,
+          deviceName: '裝置-' + DEVICE_ID.slice(-4),
+          clinicCode: 'morewell',
+          rawConfig: '',
+          config: null,
+          useAnonAuth: false
+        };
+        try {
+          const raw = localStorage.getItem(CLOUD_CFG_KEY);
+          if (!raw) return defaults;
+          const p = JSON.parse(raw);
+          if (!p || typeof p !== 'object') return defaults;
+          return {
+            enabled: !!p.enabled,
+            deviceName: String(p.deviceName || defaults.deviceName).slice(0, 16),
+            clinicCode: sanitizeClinicCode(p.clinicCode || 'morewell'),
+            rawConfig: String(p.rawConfig || ''),
+            config: (p.config && p.config.databaseURL) ? p.config : null,
+            useAnonAuth: !!p.useAnonAuth
+          };
+        } catch (e) {
+          return defaults;
+        }
+      }
+
+      function saveCloudSettings() {
+        try {
+          localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudSettings));
+        } catch (e) {}
+      }
+
+      const cloudSettings = loadCloudSettings();
+
+      const cloud = {
+        state: 'local', // 'local' | 'connecting' | 'online' | 'offline' | 'error'
+        errorMsg: '',
+        lastSyncAt: '',
+        fbApp: null,
+        fbDb: null,
+        sdkPromise: null,
+        connectedRef: null,
+        presenceRef: null,
+        presenceAllRef: null,
+        configRef: null,
+        dayRef: null,
+        editingRef: null,
+        attachedDate: null,
+        myEditKey: null,
+        onlineDevices: {},
+        editingMap: {},
+        sawRemoteDay: false
+      };
+
+      function getOperatorName() {
+        const n = (cloudSettings.deviceName || '').trim();
+        return n || ('裝置-' + DEVICE_ID.slice(-4));
+      }
+
+      function getManagerPin() {
+        return (db.managerPin && /^\d{4,6}$/.test(String(db.managerPin))) ? String(db.managerPin) : '1234';
+      }
       const REG_PRESETS = [0, 50, 100, 150];
       const COPAY_PRESETS = [0, 50];
       const IDENTITY_CATEGORIES = [
@@ -1330,6 +1726,8 @@
       function emptyDayRecord() {
         return {
           locked: false,
+          lockedBy: '',
+          lockedAt: '',
           hisTotal: 0,
           denoms: { 1000: 0, 500: 0, 100: 0, 50: 0, 10: 0, 5: 0, 1: 0 },
           visits: {},
@@ -1353,6 +1751,7 @@
 
       const db = {
         vipMode: true,
+        managerPin: '1234',
         days: {}
       };
 
@@ -1379,6 +1778,7 @@
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
               if (typeof parsed.vipMode === 'boolean') db.vipMode = parsed.vipMode;
+              if (parsed.managerPin && /^\d{4,6}$/.test(String(parsed.managerPin))) db.managerPin = String(parsed.managerPin);
               if (parsed.days && typeof parsed.days === 'object') db.days = parsed.days;
             }
           }
@@ -1407,6 +1807,777 @@
         return ensureDay(state.activeDate);
       }
 
+
+      /* ==================== Firebase 多人即時連線引擎 ==================== */
+      function buildRulesText(mode) {
+        const code = sanitizeClinicCode(cloudSettings.clinicCode);
+        if (mode === 'auth') {
+          return JSON.stringify({
+            rules: {
+              clinic_pos: {
+                [code]: {
+                  '.read': 'auth != null',
+                  '.write': 'auth != null'
+                }
+              }
+            }
+          }, null, 2);
+        }
+        return JSON.stringify({
+          rules: {
+            clinic_pos: {
+              [code]: {
+                '.read': true,
+                '.write': true
+              }
+            }
+          }
+        }, null, 2);
+      }
+
+      window.copyRules = function (mode) {
+        const text = buildRulesText(mode);
+        const pre = document.getElementById('rulesPreview');
+        if (pre) pre.textContent = text;
+        copyTextSafe(text, mode === 'auth' ? '已複製正式規則 B（需登入）' : '已複製快速測試規則 A');
+      };
+
+      function copyTextSafe(text, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(okMsg || '已複製', 'ok');
+          }).catch(function () { fallbackCopy(text, okMsg); });
+        } else {
+          fallbackCopy(text, okMsg);
+        }
+      }
+
+      function fallbackCopy(text, okMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(okMsg || '已複製', 'ok');
+        } catch (e) {
+          showToast('複製失敗，請手動選取', 'err');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function parseFirebaseInput(raw) {
+        const text = String(raw || '').trim();
+        if (!text) return { error: '請先貼上 Firebase Database URL 或 firebaseConfig' };
+
+        // 純 URL 模式
+        if (/^https?:\/\//i.test(text) && text.indexOf('{') === -1) {
+          const url = text.replace(/\/+$/, '');
+          if (!/^https:\/\/[^\s/]+\.(firebasedatabase\.app|firebaseio\.com)$/i.test(url)) {
+            return { error: 'Database URL 格式不正確（應為 https://xxxx.firebasedatabase.app 或 .firebaseio.com）' };
+          }
+          return { config: { databaseURL: url } };
+        }
+
+        // JS firebaseConfig / JSON 物件模式
+        const firstBrace = text.indexOf('{');
+        const lastBrace = text.lastIndexOf('}');
+        if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+          return { error: '找不到有效的設定內容，請貼上 Database URL 或 { ... }' };
+        }
+        let objStr = text.slice(firstBrace, lastBrace + 1);
+        // 安全移除註解（避開字串中的 https://）
+        objStr = objStr.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, function (match, strLit) {
+          return strLit ? strLit : '';
+        });
+        objStr = objStr
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'([^']*)'/g, '"$1"')
+          .replace(/,\s*([}\]])/g, '$1');
+
+        let parsed = null;
+        try {
+          parsed = JSON.parse(objStr);
+        } catch (e) {
+          return { error: 'firebaseConfig 解析失敗，請確認括號與引號完整（或改貼純 databaseURL）' };
+        }
+        if (!parsed || !parsed.databaseURL) {
+          return { error: '設定內缺少 databaseURL（請確認已建立 Realtime Database）' };
+        }
+        const url = String(parsed.databaseURL).trim().replace(/\/+$/, '');
+        if (!/^https:\/\/[^\s/]+\.(firebasedatabase\.app|firebaseio\.com)$/i.test(url)) {
+          return { error: 'databaseURL 網域不正確（須包含 firebasedatabase.app 或 firebaseio.com）' };
+        }
+        parsed.databaseURL = url;
+        return { config: parsed };
+      }
+
+      function loadScriptOnce(src) {
+        return new Promise(function (resolve, reject) {
+          const existing = document.querySelector('script[data-fb-src="' + src + '"]');
+          if (existing) {
+            if (existing.dataset.loaded === '1') return resolve();
+            existing.addEventListener('load', function () { resolve(); });
+            existing.addEventListener('error', function () { reject(new Error('載入失敗：' + src)); });
+            return;
+          }
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.dataset.fbSrc = src;
+          s.onload = function () { s.dataset.loaded = '1'; resolve(); };
+          s.onerror = function () { reject(new Error('無法連線載入 Firebase SDK')); };
+          document.head.appendChild(s);
+        });
+      }
+
+      function ensureFirebaseSdk(needAuth) {
+        if (!cloud.sdkPromise) {
+          const base = 'https://www.gstatic.com/firebasejs/' + FIREBASE_SDK_VER + '/';
+          cloud.sdkPromise = loadScriptOnce(base + 'firebase-app-compat.js')
+            .then(function () { return loadScriptOnce(base + 'firebase-database-compat.js'); });
+        }
+        return cloud.sdkPromise.then(function () {
+          if (needAuth) {
+            const base = 'https://www.gstatic.com/firebasejs/' + FIREBASE_SDK_VER + '/';
+            return loadScriptOnce(base + 'firebase-auth-compat.js');
+          }
+        }).catch(function (err) {
+          cloud.sdkPromise = null;
+          throw err;
+        });
+      }
+
+      function cloudRootPath() {
+        return 'clinic_pos/' + sanitizeClinicCode(cloudSettings.clinicCode);
+      }
+
+      function cloudRef(subPath) {
+        if (!cloud.fbDb) return null;
+        return cloud.fbDb.ref(subPath ? (cloudRootPath() + '/' + subPath) : cloudRootPath());
+      }
+
+      function isCloudReady() {
+        return !!(cloudSettings.enabled && cloud.fbDb && cloud.state !== 'local' && cloud.state !== 'error');
+      }
+
+      function markSynced() {
+        cloud.lastSyncAt = new Date().toTimeString().slice(0, 8);
+        renderCloudUi();
+      }
+
+      function setCloudState(st, errMsg) {
+        cloud.state = st;
+        cloud.errorMsg = errMsg || '';
+        renderCloudUi();
+      }
+
+      function detachDayListeners() {
+        if (cloud.dayRef) { cloud.dayRef.off(); cloud.dayRef = null; }
+        if (cloud.editingRef) { cloud.editingRef.off(); cloud.editingRef = null; }
+        cloud.attachedDate = null;
+        cloud.editingMap = {};
+      }
+
+      function detachAllCloudListeners() {
+        detachDayListeners();
+        if (cloud.connectedRef) { cloud.connectedRef.off(); cloud.connectedRef = null; }
+        if (cloud.presenceAllRef) { cloud.presenceAllRef.off(); cloud.presenceAllRef = null; }
+        if (cloud.presenceRef) {
+          try { cloud.presenceRef.off(); cloud.presenceRef.remove(); } catch (e) {}
+          cloud.presenceRef = null;
+        }
+        if (cloud.configRef) { cloud.configRef.off(); cloud.configRef = null; }
+        cloud.onlineDevices = {};
+      }
+
+      function normalizeDayFromCloud(val) {
+        const d = emptyDayRecord();
+        if (!val || typeof val !== 'object') return d;
+        if (val.meta && typeof val.meta === 'object') {
+          d.locked = !!val.meta.locked;
+          d.lockedBy = val.meta.lockedBy || '';
+          d.lockedAt = val.meta.lockedAt || '';
+          d.hisTotal = Math.max(0, Number(val.meta.hisTotal || 0));
+        }
+        if (val.denoms && typeof val.denoms === 'object') {
+          DENOMS.forEach(function (k) {
+            d.denoms[k] = Math.max(0, Math.floor(Number(val.denoms[k] || 0)));
+          });
+        }
+        if (val.visits && typeof val.visits === 'object') {
+          Object.keys(val.visits).forEach(function (vid) {
+            const v = val.visits[vid];
+            if (v && typeof v === 'object') {
+              d.visits[vid] = Object.assign({ spItems: [] }, v, {
+                spItems: Array.isArray(v.spItems) ? v.spItems : (v.spItems && typeof v.spItems === 'object' ? Object.values(v.spItems) : [])
+              });
+            }
+          });
+        }
+        if (val.timeline && typeof val.timeline === 'object') {
+          d.timeline = Object.keys(val.timeline).map(function (k) {
+            const item = val.timeline[k];
+            if (!item || typeof item !== 'object') return null;
+            return Object.assign({ entryKey: k }, item);
+          }).filter(Boolean).sort(function (a, b) {
+            if ((b.ts || 0) !== (a.ts || 0)) return (b.ts || 0) - (a.ts || 0);
+            return String(b.time || '').localeCompare(String(a.time || ''));
+          });
+        }
+        return d;
+      }
+
+      function dayHasLocalData(day) {
+        if (!day) return false;
+        const hasVisits = Object.keys(day.visits || {}).length > 0;
+        const hasTl = (day.timeline || []).length > 0;
+        const hasDenom = DENOMS.some(function (k) { return Number((day.denoms && day.denoms[k]) || 0) > 0; });
+        return hasVisits || hasTl || hasDenom || day.locked || Number(day.hisTotal || 0) > 0;
+      }
+
+      function attachDayListeners(dateKey) {
+        if (!cloud.fbDb) return;
+        if (cloud.attachedDate === dateKey && cloud.dayRef) return;
+        detachDayListeners();
+        cloud.attachedDate = dateKey;
+        cloud.sawRemoteDay = false;
+
+        cloud.dayRef = cloudRef('days/' + dateKey);
+        cloud.dayRef.on('value', function (snap) {
+          const val = snap.val();
+          const localDay = ensureDay(dateKey);
+          const noticeEl = document.getElementById('cloudEmptyNotice');
+
+          if (!val) {
+            if (!cloud.sawRemoteDay && dayHasLocalData(localDay)) {
+              cloud.sawRemoteDay = true;
+              if (noticeEl) {
+                noticeEl.textContent = '偵測到雲端 ' + dateKey + ' 尚無資料，但本機已有紀錄。為避免誤覆蓋，系統保留了本機資料；請點擊「上傳本機資料至雲端」完成首次同步。';
+                noticeEl.classList.remove('hidden');
+              }
+              return;
+            }
+            cloud.sawRemoteDay = true;
+            if (noticeEl) noticeEl.classList.add('hidden');
+            db.days[dateKey] = emptyDayRecord();
+          } else {
+            cloud.sawRemoteDay = true;
+            if (noticeEl) noticeEl.classList.add('hidden');
+            db.days[dateKey] = normalizeDayFromCloud(val);
+          }
+
+          saveDb();
+          markSynced();
+          if (state.activeDate === dateKey) {
+            renderMain();
+            const closeView = document.getElementById('viewClose');
+            if (closeView && !closeView.classList.contains('hidden')) {
+              renderClose();
+            }
+            if (activeBlindDenom !== null) {
+              syncBlindKeypadModal();
+            }
+          }
+        }, function (err) {
+          setCloudState('error', err && err.message ? err.message : '讀取雲端資料失敗（請檢查 Rules 權限）');
+        });
+
+        cloud.editingRef = cloudRef('editing/' + dateKey);
+        cloud.editingRef.on('value', function (snap) {
+          cloud.editingMap = snap.val() || {};
+          renderGrid();
+          renderWalkins();
+          syncActiveConflictBanners();
+        });
+
+        updatePresence();
+      }
+
+      function updatePresence() {
+        if (!cloud.presenceRef) return;
+        const payload = {
+          deviceId: DEVICE_ID,
+          name: getOperatorName(),
+          activeDate: state.activeDate,
+          lastSeen: Date.now()
+        };
+        try {
+          cloud.presenceRef.set(payload).catch(function () {});
+        } catch (e) {}
+      }
+
+      function claimEditing(dateKey, visitId, mode) {
+        if (!dateKey || !visitId) return;
+        releaseMyEditing();
+        cloud.myEditKey = { dateKey: dateKey, visitId: visitId };
+        if (!isCloudReady()) return;
+        try {
+          const ref = cloudRef('editing/' + dateKey + '/' + visitId);
+          ref.onDisconnect().remove();
+          ref.set({
+            deviceId: DEVICE_ID,
+            name: getOperatorName(),
+            mode: mode || '操作中',
+            at: Date.now()
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      function releaseMyEditing() {
+        if (!cloud.myEditKey) return;
+        const prev = cloud.myEditKey;
+        cloud.myEditKey = null;
+        if (!cloud.fbDb) return;
+        try {
+          const ref = cloudRef('editing/' + prev.dateKey + '/' + prev.visitId);
+          ref.onDisconnect().cancel();
+          ref.remove().catch(function () {});
+        } catch (e) {}
+      }
+
+      function getOtherEditor(visitId) {
+        const ed = cloud.editingMap && cloud.editingMap[visitId];
+        if (!ed || ed.deviceId === DEVICE_ID) return null;
+        if (ed.at && (Date.now() - ed.at > 30 * 60 * 1000)) return null;
+        return ed;
+      }
+
+      function syncActiveConflictBanners() {
+        const qmOverlay = document.getElementById('quickSelectOverlay');
+        const qmBanner = document.getElementById('qmConflictBanner');
+        if (qmOverlay && qmBanner && !qmOverlay.classList.contains('hidden')) {
+          const ed = getOtherEditor(qmState.id);
+          if (ed) {
+            qmBanner.textContent = '⚠️ 「' + ed.name + '」目前也開啟了此號碼（' + (ed.mode || '操作中') + '），請留意避免重複設定';
+            qmBanner.classList.remove('hidden');
+          } else {
+            qmBanner.classList.add('hidden');
+          }
+        }
+        const coShell = document.getElementById('checkoutShell');
+        const coBanner = document.getElementById('checkoutConflictBanner');
+        if (coShell && coBanner && !coShell.classList.contains('hidden') && state.currentId) {
+          const ed = getOtherEditor(state.currentId);
+          if (ed) {
+            coBanner.textContent = '⚠️ 「' + ed.name + '」目前也正在操作此號碼（' + (ed.mode || '結帳中') + '），請確認後再送出';
+            coBanner.classList.remove('hidden');
+          } else {
+            coBanner.classList.add('hidden');
+          }
+        }
+      }
+
+      function pushCloudConfig(patch) {
+        if (!isCloudReady()) return;
+        cloudRef('config').update(patch).catch(function () {
+          showToast('設定同步至雲端失敗（已存本機）', 'warn');
+        });
+      }
+
+      function pushCloudMeta(dateKey, day) {
+        if (!isCloudReady()) return;
+        cloudRef('days/' + dateKey + '/meta').set({
+          locked: !!day.locked,
+          lockedBy: day.lockedBy || '',
+          lockedAt: day.lockedAt || '',
+          hisTotal: Number(day.hisTotal || 0),
+          updatedAt: Date.now()
+        }).catch(function () {});
+      }
+
+      function pushCloudDenom(dateKey, denom, val) {
+        if (!isCloudReady()) return;
+        cloudRef('days/' + dateKey + '/denoms/' + denom).set(val).catch(function () {});
+      }
+
+      function pushCloudVisit(dateKey, visitId, record) {
+        if (!isCloudReady()) return;
+        const ref = cloudRef('days/' + dateKey + '/visits/' + visitId);
+        (record ? ref.set(record) : ref.remove()).catch(function () {
+          showToast('雲端同步失敗，已先暫存本機', 'warn');
+        });
+      }
+
+      function pushCloudTimelineEntry(dateKey, entry) {
+        if (!isCloudReady()) return;
+        const key = entry.entryKey || makeEntryKey(entry.ts || Date.now());
+        cloudRef('days/' + dateKey + '/timeline/' + key).set(Object.assign({}, entry, { entryKey: key })).catch(function () {});
+      }
+
+      function initCloudConnection(showOkToast) {
+        if (!cloudSettings.enabled || !cloudSettings.config || !cloudSettings.config.databaseURL) {
+          detachAllCloudListeners();
+          setCloudState('local', '');
+          return Promise.resolve();
+        }
+        setCloudState('connecting', '');
+        const needAuth = !!(cloudSettings.useAnonAuth && cloudSettings.config.apiKey);
+        if (cloudSettings.useAnonAuth && !cloudSettings.config.apiKey) {
+          setCloudState('error', '啟用匿名登入需貼上完整的 firebaseConfig（含 apiKey）');
+          return Promise.resolve();
+        }
+
+        return ensureFirebaseSdk(needAuth).then(function () {
+          if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+            throw new Error('Firebase SDK 初始化失敗');
+          }
+          detachAllCloudListeners();
+
+          const appName = 'morewell_pos_app';
+          const existing = (firebase.apps || []).find(function (a) { return a.name === appName; });
+          const nextInit = function () {
+            cloud.fbApp = firebase.initializeApp(cloudSettings.config, appName);
+            cloud.fbDb = firebase.database(cloud.fbApp);
+
+            const afterAuth = function () {
+              cloud.connectedRef = cloud.fbDb.ref('.info/connected');
+              cloud.connectedRef.on('value', function (snap) {
+                if (snap.val() === true) {
+                  setCloudState('online', '');
+                  cloud.presenceRef = cloudRef('presence/' + DEVICE_ID);
+                  cloud.presenceRef.onDisconnect().remove();
+                  updatePresence();
+                  if (showOkToast) {
+                    showToast('已連線至多人雲端模式（' + sanitizeClinicCode(cloudSettings.clinicCode) + '）', 'ok');
+                    showOkToast = false;
+                  }
+                } else {
+                  setCloudState('offline', '網路暫時中斷，操作會先存本機待恢復自動同步');
+                }
+              });
+
+              cloud.presenceAllRef = cloudRef('presence');
+              cloud.presenceAllRef.on('value', function (snap) {
+                cloud.onlineDevices = snap.val() || {};
+                renderCloudUi();
+              });
+
+              cloud.configRef = cloudRef('config');
+              cloud.configRef.on('value', function (snap) {
+                const cfg = snap.val();
+                if (!cfg || typeof cfg !== 'object') return;
+                if (typeof cfg.vipMode === 'boolean') db.vipMode = cfg.vipMode;
+                if (cfg.managerPin && /^\d{4,6}$/.test(String(cfg.managerPin))) db.managerPin = String(cfg.managerPin);
+                saveDb();
+                syncVipButton();
+              });
+
+              attachDayListeners(state.activeDate);
+            };
+
+            if (needAuth && firebase.auth) {
+              return firebase.auth(cloud.fbApp).signInAnonymously().then(afterAuth);
+            }
+            return afterAuth();
+          };
+
+          if (existing) {
+            return existing.delete().then(nextInit, nextInit);
+          }
+          return nextInit();
+        }).catch(function (err) {
+          cloud.fbDb = null;
+          const msg = err && err.message ? err.message : '無法連線至 Firebase';
+          setCloudState('error', msg);
+          showToast('雲端連線失敗：' + msg, 'err');
+        });
+      }
+
+      window.saveAndConnectCloud = function () {
+        const nameEl = document.getElementById('cloudDeviceName');
+        const codeEl = document.getElementById('cloudClinicCode');
+        const cfgEl = document.getElementById('cloudConfigInput');
+        const authEl = document.getElementById('cloudAnonAuth');
+
+        const parsed = parseFirebaseInput(cfgEl.value);
+        if (parsed.error) {
+          showToast(parsed.error, 'warn');
+          return;
+        }
+        cloudSettings.deviceName = String(nameEl.value || '').trim().slice(0, 16) || ('裝置-' + DEVICE_ID.slice(-4));
+        cloudSettings.clinicCode = sanitizeClinicCode(codeEl.value);
+        cloudSettings.rawConfig = cfgEl.value.trim();
+        cloudSettings.config = parsed.config;
+        cloudSettings.useAnonAuth = !!authEl.checked;
+        cloudSettings.enabled = true;
+        saveCloudSettings();
+
+        codeEl.value = cloudSettings.clinicCode;
+        nameEl.value = cloudSettings.deviceName;
+        const pre = document.getElementById('rulesPreview');
+        if (pre) pre.textContent = buildRulesText(cloudSettings.useAnonAuth ? 'auth' : 'test');
+
+        initCloudConnection(true);
+      };
+
+      window.disconnectCloud = function () {
+        releaseMyEditing();
+        detachAllCloudListeners();
+        cloudSettings.enabled = false;
+        cloud.fbDb = null;
+        saveCloudSettings();
+        const noticeEl = document.getElementById('cloudEmptyNotice');
+        if (noticeEl) noticeEl.classList.add('hidden');
+        setCloudState('local', '');
+        renderMain();
+        showToast('已切回單機模式（本機資料皆保留）', 'ok');
+      };
+
+      window.requestUploadLocalToCloud = function () {
+        if (!isCloudReady()) {
+          showToast('請先完成 Firebase 連線後再上傳', 'warn');
+          return;
+        }
+        document.getElementById('cloudUploadConfirm').classList.remove('hidden');
+      };
+
+      window.cancelUploadLocalToCloud = function () {
+        document.getElementById('cloudUploadConfirm').classList.add('hidden');
+      };
+
+      window.confirmUploadLocalToCloud = function () {
+        document.getElementById('cloudUploadConfirm').classList.add('hidden');
+        if (!isCloudReady()) {
+          showToast('目前尚未連線', 'err');
+          return;
+        }
+        const updates = {};
+        updates['config/vipMode'] = !!db.vipMode;
+        updates['config/managerPin'] = getManagerPin();
+
+        Object.keys(db.days).forEach(function (dateKey) {
+          const d = db.days[dateKey];
+          if (!d) return;
+          updates['days/' + dateKey + '/meta'] = {
+            locked: !!d.locked,
+            lockedBy: d.lockedBy || '',
+            lockedAt: d.lockedAt || '',
+            hisTotal: Number(d.hisTotal || 0),
+            updatedAt: Date.now()
+          };
+          DENOMS.forEach(function (k) {
+            updates['days/' + dateKey + '/denoms/' + k] = Math.max(0, Math.floor(Number((d.denoms && d.denoms[k]) || 0)));
+          });
+          Object.keys(d.visits || {}).forEach(function (vid) {
+            updates['days/' + dateKey + '/visits/' + vid] = d.visits[vid];
+          });
+          (d.timeline || []).forEach(function (entry, idx) {
+            const safeKey = entry.entryKey || ('mig_' + dateKey.replace(/-/g, '') + '_' + idx + '_' + String(entry.time || '000000').replace(/:/g, ''));
+            updates['days/' + dateKey + '/timeline/' + safeKey] = Object.assign({}, entry, { entryKey: safeKey });
+          });
+        });
+
+        cloudRef('').update(updates).then(function () {
+          const noticeEl = document.getElementById('cloudEmptyNotice');
+          if (noticeEl) noticeEl.classList.add('hidden');
+          markSynced();
+          showToast('已將本機 ' + Object.keys(db.days).length + ' 天紀錄合併上傳至雲端', 'ok');
+        }).catch(function (err) {
+          showToast('上傳失敗：' + (err && err.message ? err.message : '權限不足'), 'err');
+        });
+      };
+
+      window.manualPullAllCloud = function (silent) {
+        if (!isCloudReady()) {
+          if (!silent) showToast('請先連線至 Firebase', 'warn');
+          return Promise.resolve();
+        }
+        return cloudRef('days').once('value').then(function (snap) {
+          const allDays = snap.val();
+          if (allDays && typeof allDays === 'object') {
+            Object.keys(allDays).forEach(function (dateKey) {
+              if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+                db.days[dateKey] = normalizeDayFromCloud(allDays[dateKey]);
+              }
+            });
+            pruneOldDays(db.days);
+            saveDb();
+            markSynced();
+            renderMain();
+            renderHistory();
+            if (!silent) showToast('已同步雲端 ' + Object.keys(allDays).length + ' 天資料', 'ok');
+          } else {
+            if (!silent) showToast('雲端目前無歷史資料', 'warn');
+          }
+        }).catch(function (err) {
+          if (!silent) showToast('拉取失敗：' + (err && err.message ? err.message : '權限不足'), 'err');
+        });
+      };
+
+      window.changeManagerPin = function () {
+        const oldVal = String(document.getElementById('oldPinInput').value || '').trim();
+        const newVal = String(document.getElementById('newPinInput').value || '').trim();
+        if (oldVal !== getManagerPin()) {
+          showToast('舊 PIN 碼錯誤', 'err');
+          return;
+        }
+        if (!/^\d{4,6}$/.test(newVal)) {
+          showToast('新 PIN 碼須為 4～6 位純數字', 'warn');
+          return;
+        }
+        db.managerPin = newVal;
+        saveDb();
+        pushCloudConfig({ managerPin: newVal });
+        document.getElementById('oldPinInput').value = '';
+        document.getElementById('newPinInput').value = '';
+        showToast('管理者 PIN 碼已更新' + (isCloudReady() ? '並同步至全裝置' : ''), 'ok');
+      };
+
+      function getOnlineList() {
+        const now = Date.now();
+        return Object.keys(cloud.onlineDevices || {}).map(function (k) {
+          return cloud.onlineDevices[k];
+        }).filter(function (d) {
+          return d && d.name && (!d.lastSeen || now - d.lastSeen < 24 * 60 * 60 * 1000);
+        });
+      }
+
+      function renderCloudUi() {
+        const pill = document.getElementById('cloudStatusBtn');
+        const onlineList = getOnlineList();
+        const count = onlineList.length || (cloud.state === 'online' ? 1 : 0);
+
+        if (pill) {
+          pill.className = 'cloud-pill';
+          if (cloud.state === 'online') {
+            pill.classList.add('online');
+            pill.textContent = '🟢 多人連線 (' + count + '人)';
+          } else if (cloud.state === 'connecting') {
+            pill.classList.add('connecting');
+            pill.textContent = '🟡 連線中…';
+          } else if (cloud.state === 'offline') {
+            pill.classList.add('offline-warn');
+            pill.textContent = '🟠 離線暫存';
+          } else if (cloud.state === 'error') {
+            pill.classList.add('error');
+            pill.textContent = '🔴 連線異常';
+          } else {
+            pill.textContent = '⚪ 單機模式';
+          }
+        }
+
+        const pStrip = document.getElementById('presenceStrip');
+        if (pStrip) {
+          if (cloud.state === 'online' && onlineList.length > 0) {
+            pStrip.classList.remove('hidden');
+            pStrip.innerHTML = '<span>🟢 即時連線中（' + onlineList.length + ' 台裝置）：</span>' +
+              onlineList.map(function (dev) {
+                const isMe = dev.deviceId === DEVICE_ID;
+                const dNote = dev.activeDate && dev.activeDate !== state.activeDate ? ' (' + escapeHtml(dev.activeDate.slice(5)) + ')' : '';
+                return '<span class="presence-tag' + (isMe ? ' me' : '') + '">' + escapeHtml(dev.name) + (isMe ? '（本機）' : '') + dNote + '</span>';
+              }).join('');
+          } else if (cloud.state === 'offline') {
+            pStrip.classList.remove('hidden');
+            pStrip.innerHTML = '<span>🟠 目前離線暫存中，網路恢復後將自動同步至雲端</span>';
+          } else {
+            pStrip.classList.add('hidden');
+            pStrip.innerHTML = '';
+          }
+        }
+
+        const diagState = document.getElementById('cloudDiagState');
+        if (diagState) {
+          if (cloud.state === 'online') diagState.textContent = '🟢 已連線（即時雙向同步）';
+          else if (cloud.state === 'connecting') diagState.textContent = '🟡 連線建立中…';
+          else if (cloud.state === 'offline') diagState.textContent = '🟠 暫時離線（本機快取運作中）';
+          else if (cloud.state === 'error') diagState.textContent = '🔴 ' + (cloud.errorMsg || '連線失敗');
+          else diagState.textContent = '⚪ 單機模式（僅本機 localStorage）';
+        }
+        const diagOnline = document.getElementById('cloudDiagOnline');
+        if (diagOnline) {
+          diagOnline.textContent = onlineList.length ? onlineList.map(function (x) { return x.name; }).join('、') : (cloud.state === 'online' ? getOperatorName() : '僅本機');
+        }
+        const diagPath = document.getElementById('cloudDiagPath');
+        if (diagPath) {
+          diagPath.textContent = cloudSettings.enabled ? ('/' + cloudRootPath()) : '—';
+        }
+        const diagSync = document.getElementById('cloudDiagSync');
+        if (diagSync) {
+          diagSync.textContent = cloud.lastSyncAt || '—';
+        }
+      }
+
+      function populateCloudForm() {
+        const nameEl = document.getElementById('cloudDeviceName');
+        const codeEl = document.getElementById('cloudClinicCode');
+        const cfgEl = document.getElementById('cloudConfigInput');
+        const authEl = document.getElementById('cloudAnonAuth');
+        const pre = document.getElementById('rulesPreview');
+        if (nameEl) nameEl.value = cloudSettings.deviceName || '';
+        if (codeEl) codeEl.value = cloudSettings.clinicCode || 'morewell';
+        if (cfgEl) cfgEl.value = cloudSettings.rawConfig || (cloudSettings.config && cloudSettings.config.databaseURL ? cloudSettings.config.databaseURL : '');
+        if (authEl) authEl.checked = !!cloudSettings.useAnonAuth;
+        if (pre) pre.textContent = buildRulesText(cloudSettings.useAnonAuth ? 'auth' : 'test');
+        renderCloudUi();
+      }
+
+      /* ==================== PWA 安裝與 Service Worker ==================== */
+      let deferredInstallPrompt = null;
+
+      window.installPwa = function () {
+        if (!deferredInstallPrompt) {
+          showToast('請使用瀏覽器選單「加到主畫面 / 安裝應用程式」', 'warn');
+          return;
+        }
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(function (res) {
+          if (res && res.outcome === 'accepted') {
+            showToast('已開始安裝沐寬收銀 App', 'ok');
+          }
+          deferredInstallPrompt = null;
+          document.getElementById('btnInstallPwa').classList.add('hidden');
+        });
+      };
+
+      window.refreshAppCache = function () {
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            return Promise.all(regs.map(function (r) { return r.update(); }));
+          }).then(function () {
+            showToast('已檢查更新，即將重新整理', 'ok');
+            setTimeout(function () { location.reload(); }, 600);
+          }).catch(function () { location.reload(); });
+        } else {
+          location.reload();
+        }
+      };
+
+      function initPwa() {
+        const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true;
+        const modeEl = document.getElementById('pwaModeVal');
+        if (modeEl) modeEl.textContent = isStandalone ? '✅ 已安裝為獨立 App' : '瀏覽器分頁模式';
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          const btn = document.getElementById('btnInstallPwa');
+          if (btn) btn.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', function () {
+          deferredInstallPrompt = null;
+          const btn = document.getElementById('btnInstallPwa');
+          if (btn) btn.classList.add('hidden');
+          if (modeEl) modeEl.textContent = '✅ 已安裝為獨立 App';
+          showToast('沐寬收銀 App 安裝完成！', 'ok');
+        });
+
+        const swEl = document.getElementById('swStatusVal');
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          navigator.serviceWorker.register('./sw.js').then(function () {
+            if (swEl) swEl.textContent = '✅ 已啟用（支援離線開啟）';
+          }).catch(function () {
+            if (swEl) swEl.textContent = '未啟用（不影響收銀功能）';
+          });
+        } else if (swEl) {
+          swEl.textContent = '需透過 HTTPS / GitHub Pages 啟用';
+        }
+      }
+
       function showToast(msg, type) {
         const el = document.getElementById('toast');
         if (!el) return;
@@ -1433,6 +2604,9 @@
         document.getElementById('activeDateInput').value = dateStr;
         document.getElementById('hisInput').value = currentDay().hisTotal || 0;
         document.getElementById('unlockBox').classList.toggle('hidden', !currentDay().locked);
+        if (isCloudReady()) {
+          attachDayListeners(dateStr);
+        }
         renderMain();
         renderClose();
         renderHistory();
@@ -1446,6 +2620,7 @@
       window.toggleVip = function () {
         db.vipMode = !db.vipMode;
         saveDb();
+        pushCloudConfig({ vipMode: db.vipMode });
         syncVipButton();
         showToast(db.vipMode ? '已切換：開幕 VIP ($100+$50)' : '已切換：一般收費 ($150+$50)', 'ok');
       };
@@ -1461,15 +2636,19 @@
           activeBlindDenom = null;
           document.getElementById('blindKeypadOverlay').classList.add('hidden');
         }
-        const tabs = ['pos', 'close', 'history', 'json'];
+        const tabs = ['pos', 'close', 'history', 'json', 'cloud'];
         tabs.forEach(function (t) {
           const cap = t.charAt(0).toUpperCase() + t.slice(1);
           document.getElementById('view' + cap).classList.toggle('hidden', t !== tab);
           document.getElementById('tab' + cap).classList.toggle('active', t === tab);
         });
         if (tab === 'close') renderClose();
-        if (tab === 'history') renderHistory();
+        if (tab === 'history') {
+          renderHistory();
+          if (isCloudReady()) manualPullAllCloud(true);
+        }
         if (tab === 'json') renderJson();
+        if (tab === 'cloud') populateCloudForm();
       };
 
       window.setSession = function (s) {
@@ -1499,7 +2678,7 @@
         document.getElementById('sumNhi').textContent = '$' + nhi.toLocaleString();
         document.getElementById('sumSp').textContent = '$' + sp.toLocaleString();
         document.getElementById('sumTotal').textContent = '$' + total.toLocaleString();
-        document.getElementById('lockBadge').textContent = day.locked ? '🔒 已鎖帳' : '營業中';
+        document.getElementById('lockBadge').textContent = day.locked ? ('🔒 已鎖帳' + (day.lockedBy ? '（' + day.lockedBy + '）' : '')) : '營業中';
         document.getElementById('activeDateInput').value = state.activeDate;
         document.getElementById('retentionBadge').textContent =
           '已儲存 ' + Object.keys(db.days).length + ' 天（保留最近 ' + RETENTION_DAYS + ' 天）';
@@ -1536,7 +2715,10 @@
               sub = '退費';
             }
           }
-          btn.innerHTML = '<span class="no">' + n + '</span><span class="sub">' + sub + '</span>';
+          const ed = getOtherEditor(id);
+          if (ed) btn.classList.add('remote-editing');
+          btn.innerHTML = '<span class="no">' + n + '</span><span class="sub">' + sub + '</span>' +
+            (ed ? '<span class="num-lock-badge">' + escapeHtml(ed.name) + '</span>' : '');
           btn.onclick = (function (visitId, sess, num) {
             return function () {
               const existing = currentDay().visits[visitId];
@@ -1564,7 +2746,9 @@
           walkins.map(function (v) {
             const cls = v.status === 'refunded' ? 'btn-red' : (v.status === 'staged' ? 'btn-blue' : 'btn-purple');
             const tag = v.status === 'refunded' ? '退費' : (v.status === 'staged' ? '待 $' + v.due.toLocaleString() : '$' + v.due.toLocaleString());
-            return '<button type="button" class="' + cls + '" style="padding:4px 10px;font-size:12px;" onclick="openExistingWalkin(\'' + v.id + '\')">臨-' + v.no + ' ' + tag + '</button>';
+            const ed = getOtherEditor(v.id);
+            const edTag = ed ? ' [' + escapeHtml(ed.name) + '操作中]' : '';
+            return '<button type="button" class="' + cls + '" style="padding:4px 10px;font-size:12px;" onclick="openExistingWalkin(\'' + escapeHtml(v.id) + '\')">臨-' + v.no + ' ' + tag + edTag + '</button>';
           }).join('');
       }
 
@@ -1587,9 +2771,10 @@
           const sub = t.isRefund
             ? '退費紀錄'
             : ('收 $' + t.cashPaid.toLocaleString() + ' / 找 $' + t.change.toLocaleString() + (t.large ? ' · 大額標記' : '') + '（點此退費）');
-          return '<div class="tl-item ' + cls + '" onclick="requestRefund(\'' + t.id + '\')">' +
-            '<div><strong>' + t.time + '</strong> · ' + t.text + '</div>' +
-            '<div style="color:var(--muted);margin-top:2px;">' + sub + '</div>' +
+          const byTag = t.by ? ' · <span style="color:#0369a1;font-weight:700;">' + escapeHtml(t.by) + '</span>' : '';
+          return '<div class="tl-item ' + cls + '" onclick="requestRefund(\'' + escapeHtml(t.id) + '\')">' +
+            '<div><strong>' + escapeHtml(t.time) + '</strong> · ' + escapeHtml(t.text) + byTag + '</div>' +
+            '<div style="color:var(--muted);margin-top:2px;">' + escapeHtml(sub) + '</div>' +
             '</div>';
         }).join('');
       }
@@ -1661,6 +2846,9 @@
           showToast('此日期已鎖帳，需管理者解鎖', 'err');
           return;
         }
+        const ed = getOtherEditor(id);
+        if (ed) showToast('「' + ed.name + '」目前也開啟了此號碼', 'warn');
+        claimEditing(state.activeDate, id, '選單中');
         qmState = {
           id: id,
           session: session,
@@ -1670,9 +2858,11 @@
         };
         renderQuickSelect();
         document.getElementById('quickSelectOverlay').classList.remove('hidden');
+        syncActiveConflictBanners();
       };
 
       window.closeQuickSelect = function () {
+        releaseMyEditing();
         document.getElementById('quickSelectOverlay').classList.add('hidden');
       };
 
@@ -1706,6 +2896,11 @@
           return;
         }
         const existing = day.visits[id];
+        const ed = getOtherEditor(id);
+        if (ed && (!qmState || qmState.id !== id)) {
+          showToast('「' + ed.name + '」目前也正在操作此號碼', 'warn');
+        }
+        claimEditing(state.activeDate, id, '結帳中');
         state.currentId = id;
         document.getElementById('patientPane').classList.add('flipped');
 
@@ -1763,11 +2958,15 @@
       }
 
       window.openWalkin = function () {
-        const count = Object.values(currentDay().visits).filter(function (v) { return v.isWalkin; }).length + 1;
-        openCheckout('W-' + count, state.session, count, true);
+        const walkins = Object.values(currentDay().visits).filter(function (v) { return v.isWalkin; });
+        const maxNo = walkins.reduce(function (m, v) { return Math.max(m, Number(v.no || 0)); }, 0);
+        const nextNo = maxNo + 1;
+        const uid = 'W-' + nextNo + '-' + Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 4);
+        openCheckout(uid, state.session, nextNo, true);
       };
 
       window.closeCheckout = function () {
+        releaseMyEditing();
         state.pendingRefundId = null;
         document.getElementById('refundConfirmBox').classList.add('hidden');
         document.getElementById('stagedBanner').classList.add('hidden');
@@ -1981,6 +3180,7 @@
         }
 
         document.getElementById('zeroReasonBox').classList.toggle('hidden', due !== 0);
+        syncActiveConflictBanners();
       }
 
       window.stageDraft = function () {
@@ -1996,7 +3196,7 @@
           return;
         }
         const now = new Date().toTimeString().slice(0, 8);
-        day.visits[d.id] = {
+        const stagedRec = {
           id: d.id, session: d.session, no: d.no, isWalkin: d.isWalkin,
           status: 'staged',
           regFee: d.regFee, copayFee: d.copayFee, medFee: d.medFee,
@@ -2006,9 +3206,14 @@
           spItems: d.spItems.slice(),
           due: due, cashPaid: 0, change: 0,
           zeroReason: due === 0 ? document.getElementById('zeroReason').value : '',
-          stagedAt: now
+          stagedAt: now,
+          by: getOperatorName(),
+          deviceId: DEVICE_ID,
+          updatedAt: Date.now()
         };
+        day.visits[d.id] = stagedRec;
         saveDb();
+        pushCloudVisit(state.activeDate, d.id, stagedRec);
         showToast(labelOf(d) + ' 已暫存應收 $' + due.toLocaleString(), 'ok');
         closeCheckout();
       };
@@ -2020,6 +3225,7 @@
         if (existing && existing.status === 'staged') {
           delete day.visits[d.id];
           saveDb();
+          pushCloudVisit(state.activeDate, d.id, null);
           showToast(labelOf(d) + ' 已移除暫存');
         }
         closeCheckout();
@@ -2045,6 +3251,8 @@
         const now = new Date().toTimeString().slice(0, 8);
         const change = d.cashPaid - due;
         const large = due >= 2000 || d.cashPaid >= 1000;
+        const ts = Date.now();
+        const opName = getOperatorName();
         const record = {
           id: d.id, session: d.session, no: d.no, isWalkin: d.isWalkin,
           status: 'paid', regFee: d.regFee, copayFee: d.copayFee, medFee: d.medFee,
@@ -2052,15 +3260,20 @@
           identityName: d.identityName || '',
           visitTypeLabel: d.visitTypeLabel || '',
           spItems: d.spItems.slice(), due: due, cashPaid: d.cashPaid, change: change,
-          large: large, time: now
+          large: large, time: now, by: opName, deviceId: DEVICE_ID, updatedAt: ts
+        };
+        const tlEntry = {
+          entryKey: makeEntryKey(ts),
+          ts: ts,
+          id: d.id, time: now, due: due, cashPaid: d.cashPaid,
+          change: change, large: large, isRefund: false, by: opName,
+          text: labelOf(record) + (record.identityName ? ' [' + record.identityName + (record.visitTypeLabel ? '·' + record.visitTypeLabel : '') + ']' : '') + ' 收 $' + due.toLocaleString()
         };
         day.visits[d.id] = record;
-        day.timeline.unshift({
-          id: d.id, time: now, due: due, cashPaid: d.cashPaid,
-          change: change, large: large, isRefund: false,
-          text: labelOf(record) + (record.identityName ? ' [' + record.identityName + (record.visitTypeLabel ? '·' + record.visitTypeLabel : '') + ']' : '') + ' 收 $' + due.toLocaleString()
-        });
+        day.timeline.unshift(tlEntry);
         saveDb();
+        pushCloudVisit(state.activeDate, d.id, record);
+        pushCloudTimelineEntry(state.activeDate, tlEntry);
         showToast(labelOf(record) + ' 已結清 $' + due.toLocaleString(), 'ok');
         closeCheckout();
       };
@@ -2068,12 +3281,14 @@
       window.markCancelled = function () {
         const day = currentDay();
         const d = state.draft;
-        day.visits[d.id] = {
+        const cancelRec = {
           id: d.id, session: d.session, no: d.no, isWalkin: d.isWalkin,
           status: 'cancelled', regFee: 0, copayFee: 0, medFee: 0, spItems: [],
-          due: 0, cashPaid: 0, change: 0
+          due: 0, cashPaid: 0, change: 0, by: getOperatorName(), deviceId: DEVICE_ID, updatedAt: Date.now()
         };
+        day.visits[d.id] = cancelRec;
         saveDb();
+        pushCloudVisit(state.activeDate, d.id, cancelRec);
         showToast(labelOf(d) + ' 已標記退掛');
         closeCheckout();
       };
@@ -2100,14 +3315,23 @@
         const id = state.pendingRefundId;
         const v = day.visits[id];
         if (!v || v.status !== 'paid') return;
+        const ts = Date.now();
+        const opName = getOperatorName();
         v.status = 'refunded';
+        v.by = opName;
+        v.updatedAt = ts;
         const now = new Date().toTimeString().slice(0, 8);
-        day.timeline.unshift({
+        const tlEntry = {
+          entryKey: makeEntryKey(ts),
+          ts: ts,
           id: id, time: now, due: -v.due, cashPaid: 0, change: 0,
-          large: true, isRefund: true,
+          large: true, isRefund: true, by: opName,
           text: labelOf(v) + ' 退費 -$' + v.due.toLocaleString()
-        });
+        };
+        day.timeline.unshift(tlEntry);
         saveDb();
+        pushCloudVisit(state.activeDate, id, v);
+        pushCloudTimelineEntry(state.activeDate, tlEntry);
         showToast(labelOf(v) + ' 已退費 -$' + v.due.toLocaleString(), 'warn');
         closeCheckout();
       };
@@ -2122,14 +3346,16 @@
       }
 
       window.saveHisValue = function (val) {
-        currentDay().hisTotal = Math.max(0, Number(val || 0));
+        const day = currentDay();
+        day.hisTotal = Math.max(0, Number(val || 0));
         saveDb();
+        pushCloudMeta(state.activeDate, day);
         renderClose();
       };
 
       window.clearDenoms = function () {
         const day = currentDay();
-        DENOMS.forEach(function (d) { day.denoms[d] = 0; });
+        DENOMS.forEach(function (d) { day.denoms[d] = 0; pushCloudDenom(state.activeDate, d, 0); });
         saveDb();
         renderClose();
         showToast('已清空盤點數量');
@@ -2173,6 +3399,7 @@
         if (nextStr.length > 5) return;
         day.denoms[activeBlindDenom] = nextStr ? Number(nextStr) : 0;
         saveDb();
+        pushCloudDenom(state.activeDate, activeBlindDenom, day.denoms[activeBlindDenom]);
         syncBlindKeypadModal();
         renderClose();
       };
@@ -2185,6 +3412,7 @@
         day.denoms[activeBlindDenom] = nextStr ? Number(nextStr) : 0;
         blindFreshInput = false;
         saveDb();
+        pushCloudDenom(state.activeDate, activeBlindDenom, day.denoms[activeBlindDenom]);
         syncBlindKeypadModal();
         renderClose();
       };
@@ -2196,6 +3424,7 @@
         day.denoms[activeBlindDenom] = next;
         blindFreshInput = false;
         saveDb();
+        pushCloudDenom(state.activeDate, activeBlindDenom, day.denoms[activeBlindDenom]);
         syncBlindKeypadModal();
         renderClose();
       };
@@ -2205,6 +3434,7 @@
         currentDay().denoms[activeBlindDenom] = 0;
         blindFreshInput = true;
         saveDb();
+        pushCloudDenom(state.activeDate, activeBlindDenom, 0);
         syncBlindKeypadModal();
         renderClose();
       };
@@ -2221,7 +3451,8 @@
             '<div class="denom-count">' + cnt + (d >= 500 ? ' 張' : ' 枚') + '</div>' +
             '</button>';
         }).join('');
-        document.getElementById('hisInput').value = day.hisTotal || 0;
+        const hisEl = document.getElementById('hisInput');
+        if (document.activeElement !== hisEl) hisEl.value = day.hisTotal || 0;
         document.getElementById('unlockBox').classList.toggle('hidden', !day.locked);
 
         const counted = DENOMS.reduce(function (sum, d) {
@@ -2307,8 +3538,12 @@
       window.lockDay = function () {
         activeBlindDenom = null;
         document.getElementById('blindKeypadOverlay').classList.add('hidden');
-        currentDay().locked = true;
+        const day = currentDay();
+        day.locked = true;
+        day.lockedBy = getOperatorName();
+        day.lockedAt = new Date().toTimeString().slice(0, 8);
         saveDb();
+        pushCloudMeta(state.activeDate, day);
         document.getElementById('unlockBox').classList.remove('hidden');
         showToast(state.activeDate + ' 帳務已鎖定', 'ok');
         renderMain();
@@ -2317,16 +3552,20 @@
 
       window.unlockDay = function () {
         const pin = document.getElementById('pinInput').value;
-        if (pin === '1234') {
-          currentDay().locked = false;
+        if (pin === getManagerPin()) {
+          const day = currentDay();
+          day.locked = false;
+          day.lockedBy = '';
+          day.lockedAt = '';
           saveDb();
+          pushCloudMeta(state.activeDate, day);
           document.getElementById('pinInput').value = '';
           document.getElementById('unlockBox').classList.add('hidden');
           showToast('管理者已解鎖', 'ok');
           renderMain();
           renderClose();
         } else {
-          showToast('PIN 碼錯誤（預設：1234）', 'err');
+          showToast('PIN 碼錯誤', 'err');
         }
       };
 
@@ -2387,6 +3626,8 @@
         document.getElementById('jsonOutput').textContent = JSON.stringify({
           activeDate: state.activeDate,
           vipMode: db.vipMode,
+          cloudConnected: cloud.state === 'online',
+          clinicCode: cloudSettings.clinicCode,
           currentDay: currentDay()
         }, null, 2);
       }
@@ -2419,9 +3660,17 @@
         showToast('已下載 180 天備份 JSON', 'ok');
       };
 
+      window.addEventListener('pagehide', function () { releaseMyEditing(); });
+      window.addEventListener('beforeunload', function () { releaseMyEditing(); });
+
       try {
         loadDb();
+        initPwa();
         renderMain();
+        populateCloudForm();
+        if (cloudSettings.enabled && cloudSettings.config) {
+          initCloudConnection(false);
+        }
       } catch (err) {
         showToast('初始化失敗：' + (err && err.message ? err.message : '未知錯誤'), 'err');
       }

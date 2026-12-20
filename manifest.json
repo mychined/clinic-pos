@@ -1,0 +1,26 @@
+{
+  "name": "沐寬中醫診所｜防呆收銀系統",
+  "short_name": "沐寬收銀",
+  "description": "沐寬中醫診所櫃檯防呆收銀、雙視窗找零、打烊盲盤與多人即時連線系統",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1324",
+  "theme_color": "#0b1324",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
