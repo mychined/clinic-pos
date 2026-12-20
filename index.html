@@ -1482,7 +1482,7 @@
           return '<div class="qm-cat-title">' + cat.title + '</div><div class="qm-id-grid">' +
             cat.items.map(function (it) {
               const act = it.id === qmState.identityId ? ' active' : '';
-              return '<button type="button" class="qm-id-btn' + act + '" onclick="selectIdentity('' + it.id + '')">' +
+              return '<button type="button" class="qm-id-btn' + act + '" onclick="selectIdentity(\'' + it.id + '\')">' +
                 '<span class="id-name">' + it.name + '</span>' +
                 '<span class="id-meta">掛$' + it.reg + '｜部$' + it.copay + '｜藥' + (it.med ? '收' : '0') + '</span>' +
                 '</button>';
