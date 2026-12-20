@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>診所櫃檯防呆收銀系統</title>
+  <title>沐寬中醫診所｜櫃檯防呆收銀系統</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -36,7 +36,7 @@
     }
     .hidden { display: none !important; }
 
-    /* 浮動 Toast 提示（取代 alert / confirm / prompt） */
+    /* 浮動 Toast 提示 */
     .toast {
       position: fixed;
       top: 12px;
@@ -61,7 +61,7 @@
     .toast.ok   { background: #064e3b; border-color: #10b981; color: #d1fae5; }
 
     /* 通用表單與按鈕 */
-    button, input, select {
+    button, input, select, textarea {
       font-family: inherit;
       border-radius: 8px;
       border: 1px solid var(--line);
@@ -77,7 +77,7 @@
     }
     button:active { transform: scale(0.97); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    input[type="number"], input[type="password"], input[type="text"] {
+    input[type="number"], input[type="password"], input[type="text"], input[type="date"] {
       background: #fff;
       color: var(--ink);
     }
@@ -111,6 +111,24 @@
       font-weight: 900;
       flex-shrink: 0;
     }
+    .date-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--dark-2);
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 4px 8px;
+    }
+    .date-bar input[type="date"] {
+      background: transparent;
+      color: #fff;
+      border: none;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 2px;
+      color-scheme: dark;
+    }
     .stats { display: flex; gap: 8px; flex-wrap: wrap; }
     .stat-box {
       background: var(--dark-2);
@@ -119,7 +137,7 @@
       padding: 4px 10px;
       font-size: 11px;
       color: #cbd5e1;
-      min-width: 86px;
+      min-width: 84px;
     }
     .stat-box strong { display: block; font-size: 15px; color: #34d399; margin-top: 1px; }
     .stat-box strong.sky { color: #38bdf8; }
@@ -145,8 +163,14 @@
 
     /* 主內容與分頁 */
     .main { max-width: 1280px; margin: 0 auto; padding: 12px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
     .tab.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .retention-badge {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
 
     .grid-layout { display: grid; grid-template-columns: 1fr 340px; gap: 12px; align-items: start; }
     @media (max-width: 900px) { .grid-layout { grid-template-columns: 1fr; } }
@@ -214,7 +238,7 @@
     .tl-item.flag { border-color: var(--amber); background: var(--amber-soft); }
     .tl-item.refund { border-color: var(--red); background: var(--red-soft); }
 
-    /* ==================== 雙視窗結帳（免滑動 100dvh） ==================== */
+    /* ==================== 雙視窗結帳（固定 1/3 顧客端 + 2/3 櫃檯端） ==================== */
     .checkout-shell {
       height: 100dvh;
       max-height: 100dvh;
@@ -224,18 +248,19 @@
       overflow: hidden;
     }
 
-    /* 上方病患檢視區（深色主題、約 30dvh、自動換行無橫向捲動） */
+    /* 上方顧客端：嚴格佔整個螢幕 1/3 */
     .patient-pane {
-      flex: 0 0 auto;
-      max-height: 30dvh;
+      flex: 0 0 33.333%;
+      height: 33.333%;
       background: var(--dark);
       color: #fff;
-      padding: 7px 12px;
+      padding: 10px 14px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      justify-content: space-between;
+      gap: 6px;
       overflow-y: auto;
-      border-bottom: 3px solid #14b8a6;
+      border-bottom: 4px solid #14b8a6;
     }
     .patient-pane.flipped { transform: rotate(180deg); }
     .patient-top {
@@ -253,9 +278,9 @@
     .chip {
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.24);
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -264,45 +289,46 @@
     .money-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 7px;
       text-align: center;
     }
     .money-box {
       background: var(--dark-2);
       border: 1px solid #2b3f66;
-      border-radius: 8px;
-      padding: 4px;
+      border-radius: 9px;
+      padding: 6px 4px;
     }
-    .money-box small { display: block; font-size: 10px; color: #cbd5e1; }
-    .money-box strong { font-size: 18px; font-weight: 900; display: block; line-height: 1.15; }
+    .money-box small { display: block; font-size: 11px; color: #cbd5e1; }
+    .money-box strong { font-size: 22px; font-weight: 900; display: block; line-height: 1.15; }
     .money-box.short { background: #450a0a; border-color: #ef4444; }
     .money-box.ok    { background: #064e3b; border-color: #10b981; }
     .change-visual {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 5px;
       align-items: center;
-      font-size: 11px;
+      font-size: 12px;
     }
     .denom-pill {
-      padding: 1px 7px;
+      padding: 2px 8px;
       border-radius: 6px;
       font-weight: 800;
-      font-size: 11px;
+      font-size: 12px;
       background: #fef3c7;
       color: #78350f;
       border: 1px solid #f59e0b;
     }
 
-    /* 下方櫃檯操作區（淺色主題、剩餘高度內免滑動） */
+    /* 下方櫃檯端：嚴格佔整個螢幕 2/3 */
     .counter-pane {
-      flex: 1 1 auto;
+      flex: 0 0 66.667%;
+      height: 66.667%;
       min-height: 0;
-      padding: 6px 10px 7px;
+      padding: 7px 10px 8px;
       display: flex;
       flex-direction: column;
       gap: 5px;
-      overflow: hidden;
+      overflow-y: auto;
     }
 
     /* 醒目左右分欄櫃檯找零看板 */
@@ -322,13 +348,13 @@
       flex-direction: column;
       justify-content: center;
       gap: 2px;
-      font-size: 12px;
+      font-size: 12.5px;
       color: #334155;
       font-weight: 700;
     }
-    .banner-left strong { font-size: 15px; color: var(--ink); font-weight: 900; }
+    .banner-left strong { font-size: 16px; color: var(--ink); font-weight: 900; }
     .banner-right {
-      min-width: 146px;
+      min-width: 150px;
       border-radius: 8px;
       padding: 4px 10px;
       display: flex;
@@ -351,7 +377,7 @@
       color: #991b1b;
     }
     .banner-right .big-change {
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 900;
       line-height: 1.05;
       letter-spacing: -0.5px;
@@ -456,7 +482,7 @@
       color: var(--ink);
       font-size: 16px;
       font-weight: 900;
-      padding: 5px 0;
+      padding: 6px 0;
       border-radius: 8px;
       text-align: center;
     }
@@ -511,19 +537,87 @@
     }
     .footer-bar button { padding: 7px 4px; font-size: 12.5px; }
 
-    /* ==================== 打烊盲盤與抓鬼 ==================== */
+    /* ==================== 打烊盲盤與 180 天紀錄 ==================== */
     .denom-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
       gap: 8px;
     }
     .denom-card {
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 8px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .denom-card:hover { border-color: var(--blue); background: var(--blue-soft); }
+    .denom-card.active { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 2px rgba(37,99,235,0.2); }
+    .denom-card .denom-top { display: flex; justify-content: space-between; align-items: baseline; }
+    .denom-card .denom-val { font-size: 17px; font-weight: 900; }
+    .denom-card .denom-sub { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .denom-card .denom-count { font-size: 22px; font-weight: 900; color: var(--ink); margin-top: 4px; }
+
+    .blind-keypad-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: rgba(11, 19, 36, 0.55);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+    }
+    .blind-keypad-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 -8px 32px rgba(0,0,0,0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .blind-kp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .blind-kp-display {
+      background: var(--dark);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .blind-kp-display .cnt { font-size: 28px; font-weight: 900; color: #34d399; }
+    .blind-kp-display .sub { font-size: 13px; color: #cbd5e1; font-weight: 700; }
+    .blind-kp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .blind-kp-key {
+      padding: 11px 0;
+      font-size: 18px;
+      font-weight: 900;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
       background: #f8fafc;
     }
-    .denom-card input { width: 100%; padding: 6px; margin-top: 4px; font-weight: 800; font-size: 15px; }
+    .blind-kp-key:active { background: #e2e8f0; }
+    .blind-kp-key.del { background: var(--red-soft); border-color: #fca5a5; color: #991b1b; }
+    .blind-kp-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.4fr;
+      gap: 6px;
+    }
+
     .unlock-box {
       display: inline-flex;
       gap: 6px;
@@ -533,6 +627,21 @@
       border: 1px solid var(--red);
       padding: 4px 8px;
       border-radius: 8px;
+    }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .history-table th, .history-table td {
+      border: 1px solid var(--line);
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .history-table th {
+      background: #f1f5f9;
+      font-weight: 800;
     }
     pre {
       background: var(--dark);
@@ -555,16 +664,23 @@
   <div id="appMain">
     <header class="topbar">
       <div class="brand">
-        <div class="logo">脈</div>
+        <div class="logo">沐</div>
         <div>
-          <div style="font-weight:900;font-size:15px;">診所櫃檯防呆收銀系統</div>
+          <div style="font-weight:900;font-size:15px;">沐寬中醫診所｜防呆收銀系統</div>
           <div style="font-size:12px;color:#cbd5e1;">純現金・無零用金・備用金 $3,000・<span id="lockBadge">營業中</span></div>
         </div>
       </div>
+
+      <div class="date-bar">
+        <span style="font-size:12px;font-weight:700;color:#cbd5e1;">📅</span>
+        <input id="activeDateInput" type="date" onchange="switchDate(this.value)" />
+        <button type="button" class="btn-dark" style="padding:3px 7px;font-size:11px;" onclick="goToday()">今天</button>
+      </div>
+
       <div class="stats">
         <div class="stat-box">健保合計<strong id="sumNhi" class="sky">$0</strong></div>
         <div class="stat-box">自費合計<strong id="sumSp" class="pur">$0</strong></div>
-        <div class="stat-box">今日總收現<strong id="sumTotal">$0</strong></div>
+        <div class="stat-box">當日總收現<strong id="sumTotal">$0</strong></div>
       </div>
       <button id="vipToggle" class="vip-pill" onclick="toggleVip()">開幕 VIP：ON ($100+$50)</button>
     </header>
@@ -572,8 +688,10 @@
     <main class="main">
       <div class="tabs">
         <button id="tabPos" class="tab active" onclick="switchTab('pos')">櫃檯收銀</button>
-        <button id="tabClose" class="tab" onclick="switchTab('close')">打烊盲盤與抓鬼</button>
-        <button id="tabJson" class="tab" onclick="switchTab('json')">Firebase JSON</button>
+        <button id="tabClose" class="tab" onclick="switchTab('close')">打烊盲盤與報表</button>
+        <button id="tabHistory" class="tab" onclick="switchTab('history')">180天紀錄</button>
+        <button id="tabJson" class="tab" onclick="switchTab('json')">資料備份 / JSON</button>
+        <span id="retentionBadge" class="retention-badge">本機自動保留最近 180 天</span>
       </div>
 
       <!-- 櫃檯收銀 -->
@@ -606,20 +724,16 @@
         </aside>
       </section>
 
-      <!-- 打烊盲盤與抓鬼 -->
+      <!-- 打烊盲盤與報表 -->
       <section id="viewClose" class="card hidden">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center;">
-          <strong>打烊盲盤計數器（送出前不提示系統應有金額）</strong>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button onclick="presetCount('even')">測試：平帳</button>
-            <button onclick="presetCount('short400')">測試：短少 $400</button>
-            <button onclick="presetCount('short1000')">測試：短少 $1,000</button>
-          </div>
+          <strong>打烊盲盤計數器（點選幣值跳出數字鍵盤）</strong>
+          <button type="button" onclick="clearDenoms()">清空盤點數量</button>
         </div>
         <div id="denomGrid" class="denom-grid"></div>
         <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
           <label style="font-weight:700;font-size:13px;">HIS 報表實收：
-            <input id="hisInput" type="number" min="0" value="0" style="width:120px;padding:6px;" oninput="renderClose()" />
+            <input id="hisInput" type="number" min="0" value="0" style="width:120px;padding:6px;" oninput="saveHisValue(this.value)" />
           </label>
           <button class="btn-primary" onclick="lockDay()">確認鎖帳</button>
           <div id="unlockBox" class="unlock-box hidden">
@@ -628,26 +742,62 @@
           </div>
         </div>
         <div id="closeResult" style="margin-top:12px;padding:12px;border-radius:10px;background:#f8fafc;border:1px solid var(--line);font-size:14px;line-height:1.6;"></div>
+
+        <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-blue" onclick="buildDailyReport()">📄 一鍵生成當日報表</button>
+            <button type="button" class="btn-primary" onclick="shareReportToLine()">💬 複製並分享至診所 LINE</button>
+          </div>
+          <textarea id="dailyReportBox" rows="11" style="width:100%;margin-top:8px;padding:10px;font-size:13px;line-height:1.5;" placeholder="點擊「一鍵生成當日報表」後會顯示在這裡..."></textarea>
+        </div>
       </section>
 
-      <!-- Firebase JSON -->
+      <!-- 180 天歷史紀錄 -->
+      <section id="viewHistory" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <strong>最近 180 天每日帳務紀錄（自動清除超過 180 天舊資料）</strong>
+          <button type="button" class="btn-blue" onclick="exportAllCsv()">下載 180 天 CSV</button>
+        </div>
+        <div id="historySummary" style="font-size:13px;color:var(--muted);font-weight:700;"></div>
+        <div style="overflow-x:auto;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>狀態</th>
+                <th>人數（早/午/晚/臨）</th>
+                <th>健保合計</th>
+                <th>自費合計</th>
+                <th>淨收現</th>
+                <th>待收暫存</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="historyTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 資料備份 / JSON -->
       <section id="viewJson" class="card hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong>即時 Firebase JSON 快照</strong>
-          <button class="btn-blue" onclick="copyJson()">一鍵複製 JSON</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <strong>本機資料快照（180 天完整備份）</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-blue" onclick="copyJson()">複製當日 JSON</button>
+            <button type="button" class="btn-primary" onclick="downloadBackupJson()">下載 180 天備份檔</button>
+          </div>
         </div>
         <pre id="jsonOutput"></pre>
       </section>
     </main>
   </div>
 
-  <!-- ==================== 雙視窗免滑動結帳（100dvh） ==================== -->
+  <!-- ==================== 雙視窗結帳（1/3 顧客端 + 2/3 櫃檯端） ==================== -->
   <div id="checkoutShell" class="checkout-shell hidden">
-    <!-- 上方：病患檢視區（深色主題） -->
-    <div id="patientPane" class="patient-pane">
+    <div id="patientPane" class="patient-pane flipped">
       <div class="patient-top">
         <div id="chips" class="chips"></div>
-        <button class="btn-dark" style="padding:4px 9px;font-size:12px;flex-shrink:0;" onclick="toggleFlip()">🔄 180° 翻轉</button>
+        <button class="btn-dark" style="padding:4px 9px;font-size:12px;flex-shrink:0;" onclick="toggleFlip()">🔄 轉向</button>
       </div>
       <div class="money-strip">
         <div class="money-box"><small>應收總計</small><strong id="pDue">$0</strong></div>
@@ -657,9 +807,7 @@
       <div id="pChangeVisual" class="change-visual"></div>
     </div>
 
-    <!-- 下方：櫃檯操作區（淺色主題） -->
     <div class="counter-pane">
-      <!-- 左右分欄醒目找零看板 -->
       <div class="counter-banner">
         <div class="banner-left">
           <div>應收 <strong id="cDue">$0</strong></div>
@@ -671,13 +819,11 @@
         </div>
       </div>
 
-      <!-- 已暫存提醒列 -->
       <div id="stagedBanner" class="staged-banner hidden">
         <span id="stagedBannerText">此診號已暫存應收金額，直接按數字鍵盤輸入實收現金即可結清</span>
         <button type="button" style="padding:3px 8px;font-size:11.5px;" onclick="clearStaged()">移除暫存</button>
       </div>
 
-      <!-- 健保拆分區：掛號費 + 部分負擔 + 藥費天數 -->
       <div id="nhiSection">
         <div class="section-head">
           <span><strong>掛號費</strong>（VIP 預設 $100）</span>
@@ -697,7 +843,6 @@
         <div id="medBtns" class="row-3"></div>
       </div>
 
-      <!-- 自費區（預設收合，臨櫃自動展開） -->
       <div id="spSection" class="hidden">
         <div class="section-head">
           <strong style="color:var(--purple);">自費多筆累加（最小 $5）</strong>
@@ -712,7 +857,6 @@
         <div id="spListText" style="font-size:11.5px;color:var(--purple);margin-top:3px;font-weight:700;"></div>
       </div>
 
-      <!-- 現金輸入區（內建觸控數字鍵盤，不彈出系統鍵盤） -->
       <div class="cash-area">
         <div class="cash-input-row">
           <label for="cashManualInput">實收現金 $</label>
@@ -746,7 +890,6 @@
         </div>
       </div>
 
-      <!-- $0 原因選擇 -->
       <div id="zeroReasonBox" class="hidden" style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700;">
         <span>$0 原因：</span>
         <select id="zeroReason" style="padding:4px 8px;flex:1;">
@@ -757,7 +900,6 @@
         </select>
       </div>
 
-      <!-- 頁內退費確認列（無 confirm） -->
       <div id="refundConfirmBox" class="inline-confirm hidden">
         <span id="refundConfirmText"></span>
         <div style="display:flex;gap:6px;">
@@ -766,7 +908,6 @@
         </div>
       </div>
 
-      <!-- 底部操作列 -->
       <div class="footer-bar">
         <button onclick="closeCheckout()">← 返回</button>
         <button onclick="markCancelled()">退掛</button>
@@ -776,8 +917,46 @@
     </div>
   </div>
 
+  <!-- 盲盤幣值數字鍵盤 -->
+  <div id="blindKeypadOverlay" class="blind-keypad-overlay hidden" onclick="if(event.target===this)closeBlindKeypad()">
+    <div class="blind-keypad-sheet">
+      <div class="blind-kp-head">
+        <strong id="blindKpTitle" style="font-size:16px;">盤點 $1000 張數</strong>
+        <button type="button" onclick="closeBlindKeypad()">✕</button>
+      </div>
+      <div class="blind-kp-display">
+        <div>
+          <div class="sub">輸入張數／枚數</div>
+          <div id="blindKpSubtotal" class="sub">小計 $0</div>
+        </div>
+        <div id="blindKpCount" class="cnt">0</div>
+      </div>
+      <div class="blind-kp-grid">
+        <button type="button" class="blind-kp-key" onclick="pressBlindKey('7')">7</button>
+        <button type="button" class="blind-kp-key" onclick="pressBlindKey('8')">8</button>
+        <button type="button" class="blind-kp-key" onclick="pressBlindKey('9')">9</button>
+        <button type="button" class="blind-kp-key" onclick="pressBlindKey('4')">4</button>
+        <button type="button" class="blind-kp-key" onclick="pressBlindKey('5')">5</button>
+        <button type="button" class="blind-kp-key" onclick="pressBlindKey('6')">6</button>
+        <button type="button" class="blind-kp-key" onclick="pressBlindKey('1')">1</button>
+        <button type="button" class="blind-kp-key" onclick="pressBlindKey('2')">2</button>
+        <button type="button" class="blind-kp-key" onclick="pressBlindKey('3')">3</button>
+        <button type="button" class="blind-kp-key" onclick="pressBlindKey('0')">0</button>
+        <button type="button" class="blind-kp-key" onclick="pressBlindKey('00')">00</button>
+        <button type="button" class="blind-kp-key del" onclick="backspaceBlindKey()">⌫</button>
+      </div>
+      <div class="blind-kp-actions">
+        <button type="button" onclick="clearBlindDenom()">歸零</button>
+        <button type="button" onclick="stepBlindDenom(-1)">-1</button>
+        <button type="button" class="btn-primary" onclick="closeBlindKeypad()">完成</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
+      const STORAGE_KEY = 'morewell_tcm_pos_v1';
+      const RETENTION_DAYS = 180;
       const FLOAT_CASH = 3000;
       const REG_PRESETS = [0, 50, 100, 150];
       const COPAY_PRESETS = [0, 50, 100, 150, 200];
@@ -808,13 +987,47 @@
       ];
       const DENOMS = [1000, 500, 100, 50, 10, 5, 1];
 
-      const state = {
+      function getTodayIso() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function emptyDayRecord() {
+        return {
+          locked: false,
+          hisTotal: 0,
+          denoms: { 1000: 0, 500: 0, 100: 0, 50: 0, 10: 0, 5: 0, 1: 0 },
+          visits: {},
+          timeline: []
+        };
+      }
+
+      function pruneOldDays(daysObj) {
+        const cutoff = new Date();
+        cutoff.setHours(0, 0, 0, 0);
+        cutoff.setDate(cutoff.getDate() - RETENTION_DAYS + 1);
+        const cutoffIso = cutoff.getFullYear() + '-' +
+          String(cutoff.getMonth() + 1).padStart(2, '0') + '-' +
+          String(cutoff.getDate()).padStart(2, '0');
+        Object.keys(daysObj).forEach(function (dateKey) {
+          if (dateKey < cutoffIso) {
+            delete daysObj[dateKey];
+          }
+        });
+      }
+
+      const db = {
         vipMode: true,
+        days: {}
+      };
+
+      const state = {
+        activeDate: getTodayIso(),
         session: 'M',
-        locked: false,
         pendingRefundId: null,
-        visits: {},
-        timeline: [],
         currentId: null,
         draft: {
           id: null, session: 'M', no: 1, isWalkin: false,
@@ -823,6 +1036,44 @@
         },
         toastTimer: null
       };
+
+      let activeBlindDenom = null;
+      let blindFreshInput = false;
+
+      function loadDb() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              if (typeof parsed.vipMode === 'boolean') db.vipMode = parsed.vipMode;
+              if (parsed.days && typeof parsed.days === 'object') db.days = parsed.days;
+            }
+          }
+        } catch (e) {}
+        pruneOldDays(db.days);
+        ensureDay(state.activeDate);
+      }
+
+      function saveDb() {
+        try {
+          pruneOldDays(db.days);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        } catch (e) {
+          showToast('本機儲存空間不足，請先下載備份檔', 'err');
+        }
+      }
+
+      function ensureDay(dateKey) {
+        if (!db.days[dateKey]) {
+          db.days[dateKey] = emptyDayRecord();
+        }
+        return db.days[dateKey];
+      }
+
+      function currentDay() {
+        return ensureDay(state.activeDate);
+      }
 
       function showToast(msg, type) {
         const el = document.getElementById('toast');
@@ -841,62 +1092,51 @@
         return (map[v.session] || '') + ' ' + v.no + '號';
       }
 
-      function seedDemo() {
-        const demo = [
-          {
-            id: 'M-1', session: 'M', no: 1, isWalkin: false, status: 'paid',
-            regFee: 100, copayFee: 50, medFee: 40,
-            spItems: [{ name: '耗材', price: 5 }],
-            cashPaid: 200, time: '09:05:12', large: false
-          },
-          {
-            id: 'M-2', session: 'M', no: 2, isWalkin: false, status: 'paid',
-            regFee: 100, copayFee: 50, medFee: 20,
-            spItems: [{ name: '二代/減重', price: 1200 }],
-            cashPaid: 1500, time: '09:18:40', large: false
-          },
-          {
-            id: 'M-6', session: 'M', no: 6, isWalkin: false, status: 'paid',
-            regFee: 100, copayFee: 50, medFee: 0,
-            spItems: [{ name: '美顏/減重', price: 12000 }],
-            cashPaid: 12500, time: '09:52:03', large: true
-          }
-        ];
-        demo.forEach(function (d) {
-          const spSum = d.spItems.reduce(function (a, b) { return a + b.price; }, 0);
-          const due = d.regFee + d.copayFee + d.medFee + spSum;
-          const change = Math.max(0, d.cashPaid - due);
-          state.visits[d.id] = Object.assign({}, d, { due: due, change: change });
-          state.timeline.unshift({
-            id: d.id,
-            time: d.time,
-            due: due,
-            cashPaid: d.cashPaid,
-            change: change,
-            large: d.large,
-            isRefund: false,
-            text: labelOf(d) + ' 收 $' + due.toLocaleString()
-          });
-        });
-      }
-
-      window.toggleVip = function () {
-        state.vipMode = !state.vipMode;
-        const btn = document.getElementById('vipToggle');
-        btn.textContent = state.vipMode ? '開幕 VIP：ON ($100+$50)' : '開幕 VIP：OFF ($150+$50)';
-        btn.classList.toggle('off', !state.vipMode);
-        showToast(state.vipMode ? '已切換：開幕 VIP ($100+$50)' : '已切換：一般收費 ($150+$50)', 'ok');
+      window.switchDate = function (dateStr) {
+        if (!dateStr) return;
+        activeBlindDenom = null;
+        document.getElementById('blindKeypadOverlay').classList.add('hidden');
+        state.activeDate = dateStr;
+        ensureDay(dateStr);
+        document.getElementById('activeDateInput').value = dateStr;
+        document.getElementById('hisInput').value = currentDay().hisTotal || 0;
+        document.getElementById('unlockBox').classList.toggle('hidden', !currentDay().locked);
         renderMain();
+        renderClose();
+        renderHistory();
+        showToast('已切換至 ' + dateStr, 'ok');
       };
 
+      window.goToday = function () {
+        window.switchDate(getTodayIso());
+      };
+
+      window.toggleVip = function () {
+        db.vipMode = !db.vipMode;
+        saveDb();
+        syncVipButton();
+        showToast(db.vipMode ? '已切換：開幕 VIP ($100+$50)' : '已切換：一般收費 ($150+$50)', 'ok');
+      };
+
+      function syncVipButton() {
+        const btn = document.getElementById('vipToggle');
+        btn.textContent = db.vipMode ? '開幕 VIP：ON ($100+$50)' : '開幕 VIP：OFF ($150+$50)';
+        btn.classList.toggle('off', !db.vipMode);
+      }
+
       window.switchTab = function (tab) {
-        const tabs = ['pos', 'close', 'json'];
+        if (tab !== 'close') {
+          activeBlindDenom = null;
+          document.getElementById('blindKeypadOverlay').classList.add('hidden');
+        }
+        const tabs = ['pos', 'close', 'history', 'json'];
         tabs.forEach(function (t) {
           const cap = t.charAt(0).toUpperCase() + t.slice(1);
           document.getElementById('view' + cap).classList.toggle('hidden', t !== tab);
           document.getElementById('tab' + cap).classList.toggle('active', t === tab);
         });
         if (tab === 'close') renderClose();
+        if (tab === 'history') renderHistory();
         if (tab === 'json') renderJson();
       };
 
@@ -915,10 +1155,9 @@
       }
 
       function renderMain() {
-        let nhi = 0;
-        let sp = 0;
-        let total = 0;
-        Object.values(state.visits).forEach(function (v) {
+        const day = currentDay();
+        let nhi = 0, sp = 0, total = 0;
+        Object.values(day.visits).forEach(function (v) {
           if (v.status === 'paid') {
             nhi += v.regFee + v.copayFee + v.medFee;
             sp += v.spItems.reduce(function (a, b) { return a + b.price; }, 0);
@@ -928,19 +1167,24 @@
         document.getElementById('sumNhi').textContent = '$' + nhi.toLocaleString();
         document.getElementById('sumSp').textContent = '$' + sp.toLocaleString();
         document.getElementById('sumTotal').textContent = '$' + total.toLocaleString();
-        document.getElementById('lockBadge').textContent = state.locked ? '🔒 已鎖帳' : '營業中';
+        document.getElementById('lockBadge').textContent = day.locked ? '🔒 已鎖帳' : '營業中';
+        document.getElementById('activeDateInput').value = state.activeDate;
+        document.getElementById('retentionBadge').textContent =
+          '已儲存 ' + Object.keys(db.days).length + ' 天（保留最近 ' + RETENTION_DAYS + ' 天）';
+        syncVipButton();
         renderGrid();
         renderWalkins();
         renderTimeline();
       }
 
       function renderGrid() {
+        const day = currentDay();
         const range = rangeOf(state.session);
         const grid = document.getElementById('numGrid');
         grid.innerHTML = '';
         for (let n = range[0]; n <= range[1]; n++) {
           const id = state.session + '-' + n;
-          const v = state.visits[id];
+          const v = day.visits[id];
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'num-btn';
@@ -970,7 +1214,7 @@
 
       function renderWalkins() {
         const strip = document.getElementById('walkinStrip');
-        const walkins = Object.values(state.visits).filter(function (v) { return v.isWalkin; });
+        const walkins = Object.values(currentDay().visits).filter(function (v) { return v.isWalkin; });
         if (!walkins.length) {
           strip.classList.add('hidden');
           strip.innerHTML = '';
@@ -986,19 +1230,20 @@
       }
 
       window.openExistingWalkin = function (id) {
-        const v = state.visits[id];
+        const v = currentDay().visits[id];
         if (!v) return;
         openCheckout(v.id, v.session, v.no, true);
       };
 
       function renderTimeline() {
+        const tl = currentDay().timeline;
         const box = document.getElementById('timelineList');
-        document.getElementById('tlCount').textContent = state.timeline.length + ' 筆';
-        if (!state.timeline.length) {
+        document.getElementById('tlCount').textContent = tl.length + ' 筆';
+        if (!tl.length) {
           box.innerHTML = '<div style="color:var(--muted);font-size:13px;">尚無交易紀錄</div>';
           return;
         }
-        box.innerHTML = state.timeline.map(function (t) {
+        box.innerHTML = tl.map(function (t) {
           const cls = t.isRefund ? 'refund' : (t.large ? 'flag' : '');
           const sub = t.isRefund
             ? '退費紀錄'
@@ -1011,12 +1256,15 @@
       }
 
       function openCheckout(id, session, no, isWalkin) {
-        if (state.locked) {
-          showToast('今日已鎖帳，需管理者解鎖', 'err');
+        const day = currentDay();
+        if (day.locked) {
+          showToast('此日期已鎖帳，需管理者解鎖', 'err');
           return;
         }
-        const existing = state.visits[id];
+        const existing = day.visits[id];
         state.currentId = id;
+        document.getElementById('patientPane').classList.add('flipped');
+
         if (existing && existing.status === 'paid') {
           state.pendingRefundId = id;
           state.draft = {
@@ -1030,14 +1278,13 @@
           document.getElementById('cashManualInput').value = existing.cashPaid || '';
           document.getElementById('appMain').classList.add('hidden');
           document.getElementById('checkoutShell').classList.remove('hidden');
-          document.getElementById('patientPane').classList.remove('flipped');
           renderCheckout();
           return;
         }
 
         state.pendingRefundId = null;
         document.getElementById('refundConfirmBox').classList.add('hidden');
-        const defaultReg = isWalkin ? 0 : (state.vipMode ? 100 : 150);
+        const defaultReg = isWalkin ? 0 : (db.vipMode ? 100 : 150);
         const defaultCopay = isWalkin ? 0 : 50;
         const isStaged = !!(existing && existing.status === 'staged');
         state.draft = {
@@ -1060,12 +1307,11 @@
         }
         document.getElementById('appMain').classList.add('hidden');
         document.getElementById('checkoutShell').classList.remove('hidden');
-        document.getElementById('patientPane').classList.remove('flipped');
         renderCheckout();
       }
 
       window.openWalkin = function () {
-        const count = Object.values(state.visits).filter(function (v) { return v.isWalkin; }).length + 1;
+        const count = Object.values(currentDay().visits).filter(function (v) { return v.isWalkin; }).length + 1;
         openCheckout('W-' + count, state.session, count, true);
       };
 
@@ -1193,8 +1439,8 @@
         const d = state.draft;
         const due = draftDue();
         const diff = d.cashPaid - due;
-        const vipReg = state.vipMode ? 100 : 150;
-        const existing = state.visits[d.id];
+        const vipReg = db.vipMode ? 100 : 150;
+        const existing = currentDay().visits[d.id];
         const isStaged = !!(existing && existing.status === 'staged');
 
         if (!skipInputSync) {
@@ -1233,7 +1479,6 @@
         });
         document.getElementById('spListText').textContent = '已加自費：' + (d.spItems.length ? d.spItems.map(function (i) { return '$' + i.price; }).join(' + ') : '無');
 
-        // 上方病患區自動換行明細膠囊
         const chips = [];
         chips.push('<span class="chip">' + labelOf(d) + '</span>');
         if (isStaged) chips.push('<span class="chip staged">待收暫存</span>');
@@ -1244,7 +1489,6 @@
         }
         document.getElementById('chips').innerHTML = chips.concat(spChips).join('');
 
-        // 雙方金額更新
         document.getElementById('pDue').textContent = '$' + due.toLocaleString();
         document.getElementById('pPaid').textContent = '$' + d.cashPaid.toLocaleString();
         document.getElementById('cDue').textContent = '$' + due.toLocaleString();
@@ -1261,7 +1505,7 @@
           document.getElementById('pChangeLabel').textContent = '尚缺金額';
           document.getElementById('pChange').textContent = '$' + shortAmt;
           document.getElementById('cChangeText').textContent = '尚缺 $' + shortAmt;
-          document.getElementById('pChangeVisual').innerHTML = '<span style="color:#fca5a5;font-weight:700;">尚缺 $' + shortAmt + '，請按數字鍵盤輸入實收</span>';
+          document.getElementById('pChangeVisual').innerHTML = '<span style="color:#fca5a5;font-weight:700;">尚缺 $' + shortAmt + '</span>';
           document.getElementById('cChangeCoins').innerHTML = '';
         } else if (diff === 0) {
           pBox.className = 'money-box ok';
@@ -1286,8 +1530,9 @@
       }
 
       window.stageDraft = function () {
-        if (state.locked) {
-          showToast('今日已鎖帳', 'err');
+        const day = currentDay();
+        if (day.locked) {
+          showToast('此日期已鎖帳', 'err');
           return;
         }
         const d = state.draft;
@@ -1297,7 +1542,7 @@
           return;
         }
         const now = new Date().toTimeString().slice(0, 8);
-        state.visits[d.id] = {
+        day.visits[d.id] = {
           id: d.id, session: d.session, no: d.no, isWalkin: d.isWalkin,
           status: 'staged',
           regFee: d.regFee, copayFee: d.copayFee, medFee: d.medFee,
@@ -1306,23 +1551,27 @@
           zeroReason: due === 0 ? document.getElementById('zeroReason').value : '',
           stagedAt: now
         };
+        saveDb();
         showToast(labelOf(d) + ' 已暫存應收 $' + due.toLocaleString(), 'ok');
         closeCheckout();
       };
 
       window.clearStaged = function () {
+        const day = currentDay();
         const d = state.draft;
-        const existing = state.visits[d.id];
+        const existing = day.visits[d.id];
         if (existing && existing.status === 'staged') {
-          delete state.visits[d.id];
+          delete day.visits[d.id];
+          saveDb();
           showToast(labelOf(d) + ' 已移除暫存');
         }
         closeCheckout();
       };
 
       window.confirmCheckout = function () {
-        if (state.locked) {
-          showToast('今日已鎖帳', 'err');
+        const day = currentDay();
+        if (day.locked) {
+          showToast('此日期已鎖帳', 'err');
           return;
         }
         const d = state.draft;
@@ -1345,33 +1594,37 @@
           spItems: d.spItems.slice(), due: due, cashPaid: d.cashPaid, change: change,
           large: large, time: now
         };
-        state.visits[d.id] = record;
-        state.timeline.unshift({
+        day.visits[d.id] = record;
+        day.timeline.unshift({
           id: d.id, time: now, due: due, cashPaid: d.cashPaid,
           change: change, large: large, isRefund: false,
           text: labelOf(record) + ' 收 $' + due.toLocaleString()
         });
+        saveDb();
         showToast(labelOf(record) + ' 已結清 $' + due.toLocaleString(), 'ok');
         closeCheckout();
       };
 
       window.markCancelled = function () {
+        const day = currentDay();
         const d = state.draft;
-        state.visits[d.id] = {
+        day.visits[d.id] = {
           id: d.id, session: d.session, no: d.no, isWalkin: d.isWalkin,
           status: 'cancelled', regFee: 0, copayFee: 0, medFee: 0, spItems: [],
           due: 0, cashPaid: 0, change: 0
         };
+        saveDb();
         showToast(labelOf(d) + ' 已標記退掛');
         closeCheckout();
       };
 
       window.requestRefund = function (id) {
-        if (state.locked) {
-          showToast('今日已鎖帳，無法退費', 'err');
+        const day = currentDay();
+        if (day.locked) {
+          showToast('此日期已鎖帳，無法退費', 'err');
           return;
         }
-        const v = state.visits[id];
+        const v = day.visits[id];
         if (!v || v.status !== 'paid') return;
         openCheckout(id, v.session, v.no, v.isWalkin);
       };
@@ -1383,88 +1636,221 @@
       };
 
       window.executeRefund = function () {
+        const day = currentDay();
         const id = state.pendingRefundId;
-        const v = state.visits[id];
+        const v = day.visits[id];
         if (!v || v.status !== 'paid') return;
         v.status = 'refunded';
         const now = new Date().toTimeString().slice(0, 8);
-        state.timeline.unshift({
+        day.timeline.unshift({
           id: id, time: now, due: -v.due, cashPaid: 0, change: 0,
           large: true, isRefund: true,
           text: labelOf(v) + ' 退費 -$' + v.due.toLocaleString()
         });
+        saveDb();
         showToast(labelOf(v) + ' 已退費 -$' + v.due.toLocaleString(), 'warn');
         closeCheckout();
       };
 
-      function systemCash() {
+      function systemCash(day) {
+        const target = day || currentDay();
         let net = 0;
-        Object.values(state.visits).forEach(function (v) {
+        Object.values(target.visits).forEach(function (v) {
           if (v.status === 'paid') net += v.due;
         });
         return FLOAT_CASH + net;
       }
 
-      window.renderClose = function () {
-        const box = document.getElementById('denomGrid');
-        if (!box.dataset.ready) {
-          box.innerHTML = DENOMS.map(function (d) {
-            return '<div class="denom-card"><strong>$' + d + '</strong>' +
-              '<input type="number" min="0" value="0" data-d="' + d + '" oninput="renderClose()" /></div>';
-          }).join('');
-          box.dataset.ready = '1';
-        }
-        const inputs = Array.prototype.slice.call(box.querySelectorAll('input'));
-        const counted = inputs.reduce(function (sum, inp) {
-          return sum + Number(inp.value || 0) * Number(inp.dataset.d);
-        }, 0);
-        const expected = systemCash();
-        const diff = counted - expected;
-        const his = Number(document.getElementById('hisInput').value || 0);
+      window.saveHisValue = function (val) {
+        currentDay().hisTotal = Math.max(0, Number(val || 0));
+        saveDb();
+        renderClose();
+      };
 
-        const mNos = Object.values(state.visits)
+      window.clearDenoms = function () {
+        const day = currentDay();
+        DENOMS.forEach(function (d) { day.denoms[d] = 0; });
+        saveDb();
+        renderClose();
+        showToast('已清空盤點數量');
+      };
+
+      function syncBlindKeypadModal() {
+        if (activeBlindDenom === null) return;
+        const day = currentDay();
+        const cnt = Math.max(0, Math.floor(Number(day.denoms[activeBlindDenom] || 0)));
+        const unit = activeBlindDenom >= 500 ? '張' : '枚';
+        document.getElementById('blindKpTitle').textContent = '盤點 $' + activeBlindDenom + ' ' + unit + '數';
+        document.getElementById('blindKpCount').textContent = cnt.toLocaleString();
+        document.getElementById('blindKpSubtotal').textContent = '小計 $' + (cnt * activeBlindDenom).toLocaleString();
+      }
+
+      window.openBlindKeypad = function (denom) {
+        if (currentDay().locked) {
+          showToast('此日期已鎖帳，需管理者解鎖', 'err');
+          return;
+        }
+        activeBlindDenom = Number(denom);
+        blindFreshInput = true;
+        syncBlindKeypadModal();
+        document.getElementById('blindKeypadOverlay').classList.remove('hidden');
+        renderClose();
+      };
+
+      window.closeBlindKeypad = function () {
+        activeBlindDenom = null;
+        blindFreshInput = false;
+        document.getElementById('blindKeypadOverlay').classList.add('hidden');
+        renderClose();
+      };
+
+      window.pressBlindKey = function (key) {
+        if (activeBlindDenom === null) return;
+        const day = currentDay();
+        const cur = blindFreshInput ? '' : (Number(day.denoms[activeBlindDenom] || 0) > 0 ? String(Number(day.denoms[activeBlindDenom] || 0)) : '');
+        blindFreshInput = false;
+        const nextStr = (cur + key).replace(/^0+/, '');
+        if (nextStr.length > 5) return;
+        day.denoms[activeBlindDenom] = nextStr ? Number(nextStr) : 0;
+        saveDb();
+        syncBlindKeypadModal();
+        renderClose();
+      };
+
+      window.backspaceBlindKey = function () {
+        if (activeBlindDenom === null) return;
+        const day = currentDay();
+        const cur = String(Math.max(0, Math.floor(Number(day.denoms[activeBlindDenom] || 0))));
+        const nextStr = cur === '0' ? '' : cur.slice(0, -1);
+        day.denoms[activeBlindDenom] = nextStr ? Number(nextStr) : 0;
+        blindFreshInput = false;
+        saveDb();
+        syncBlindKeypadModal();
+        renderClose();
+      };
+
+      window.stepBlindDenom = function (delta) {
+        if (activeBlindDenom === null) return;
+        const day = currentDay();
+        const next = Math.max(0, Math.floor(Number(day.denoms[activeBlindDenom] || 0)) + delta);
+        day.denoms[activeBlindDenom] = next;
+        blindFreshInput = false;
+        saveDb();
+        syncBlindKeypadModal();
+        renderClose();
+      };
+
+      window.clearBlindDenom = function () {
+        if (activeBlindDenom === null) return;
+        currentDay().denoms[activeBlindDenom] = 0;
+        blindFreshInput = true;
+        saveDb();
+        syncBlindKeypadModal();
+        renderClose();
+      };
+
+      window.renderClose = function () {
+        const day = currentDay();
+        const box = document.getElementById('denomGrid');
+        box.innerHTML = DENOMS.map(function (d) {
+          const cnt = Math.max(0, Math.floor(Number(day.denoms[d] || 0)));
+          const sub = cnt * d;
+          const activeCls = (activeBlindDenom === d) ? ' active' : '';
+          return '<button type="button" class="denom-card' + activeCls + '" onclick="openBlindKeypad(' + d + ')">' +
+            '<div class="denom-top"><span class="denom-val">$' + d + '</span><span class="denom-sub">$' + sub.toLocaleString() + '</span></div>' +
+            '<div class="denom-count">' + cnt + (d >= 500 ? ' 張' : ' 枚') + '</div>' +
+            '</button>';
+        }).join('');
+        document.getElementById('hisInput').value = day.hisTotal || 0;
+        document.getElementById('unlockBox').classList.toggle('hidden', !day.locked);
+
+        const counted = DENOMS.reduce(function (sum, d) {
+          return sum + Number(day.denoms[d] || 0) * d;
+        }, 0);
+        const expected = systemCash(day);
+        const diff = counted - expected;
+        const his = Number(day.hisTotal || 0);
+
+        const mNos = Object.values(day.visits)
           .filter(function (v) { return v.session === 'M' && !v.isWalkin; })
           .map(function (v) { return v.no; });
         const maxM = mNos.length ? Math.max.apply(null, mNos) : 0;
         const missing = [];
         for (let i = 1; i <= maxM; i++) {
-          if (!state.visits['M-' + i]) missing.push('早診 ' + i + '號');
+          if (!day.visits['M-' + i]) missing.push('早診 ' + i + '號');
         }
 
-        const stagedList = Object.values(state.visits).filter(function (v) { return v.status === 'staged'; });
+        const stagedList = Object.values(day.visits).filter(function (v) { return v.status === 'staged'; });
         const stagedSum = stagedList.reduce(function (a, b) { return a + b.due; }, 0);
+        const largeSuspects = day.timeline.filter(function (t) { return t.large && !t.isRefund && t.due > 0; });
 
-        const largeSuspects = state.timeline.filter(function (t) { return t.large && !t.isRefund && t.due > 0; });
         document.getElementById('closeResult').innerHTML =
-          '<div>實盤總額：<strong>$' + counted.toLocaleString() + '</strong> ｜ 系統應有現金：<strong>$' + expected.toLocaleString() + '</strong> ｜ 差額：<strong style="color:' + (diff === 0 ? 'var(--green)' : 'var(--red)') + '">' + (diff >= 0 ? '+' : '') + '$' + diff.toLocaleString() + '</strong></div>' +
+          '<div>日期：<strong>' + state.activeDate + '</strong> ｜ 實盤總額：<strong>$' + counted.toLocaleString() + '</strong> ｜ 系統應有現金：<strong>$' + expected.toLocaleString() + '</strong> ｜ 差額：<strong style="color:' + (diff === 0 ? 'var(--green)' : 'var(--red)') + '">' + (diff >= 0 ? '+' : '') + '$' + diff.toLocaleString() + '</strong></div>' +
           '<div style="font-size:13px;margin-top:4px;">三方比對：App 淨收 <strong>$' + (expected - FLOAT_CASH).toLocaleString() + '</strong> ／ HIS 報表 <strong>$' + his.toLocaleString() + '</strong> ／ 實盤淨收 <strong>$' + (counted - FLOAT_CASH).toLocaleString() + '</strong></div>' +
           '<div style="font-size:13px;margin-top:4px;">待收暫存單：<strong style="color:' + (stagedList.length ? 'var(--blue)' : 'var(--green)') + '">' + (stagedList.length ? stagedList.map(labelOf).join('、') + '（共 $' + stagedSum.toLocaleString() + '，未計入應有現金）' : '無') + '</strong></div>' +
           '<div style="font-size:13px;margin-top:4px;">跳號偵測：<strong style="color:' + (missing.length ? 'var(--amber)' : 'var(--green)') + '">' + (missing.length ? missing.join('、') : '無缺號') + '</strong></div>' +
           '<div style="font-size:13px;margin-top:4px;">大額／找零可疑時段：' + (largeSuspects.length ? largeSuspects.map(function (s) { return s.time + ' (' + s.text + ')'; }).join('；') : '無') + '</div>' +
-          '<div style="font-size:13px;margin-top:4px;">鎖帳狀態：<strong>' + (state.locked ? '🔒 已鎖定' : '🔓 未鎖定') + '</strong></div>';
+          '<div style="font-size:13px;margin-top:4px;">鎖帳狀態：<strong>' + (day.locked ? '🔒 已鎖定' : '🔓 未鎖定') + '</strong></div>';
       };
 
-      window.presetCount = function (mode) {
-        const expected = systemCash();
-        let target = expected;
-        if (mode === 'short400') target = expected - 400;
-        if (mode === 'short1000') target = expected - 1000;
-        const inputs = Array.prototype.slice.call(document.querySelectorAll('#denomGrid input'));
-        inputs.forEach(function (i) { i.value = 0; });
-        let rem = Math.max(0, target);
-        inputs.forEach(function (inp) {
-          const d = Number(inp.dataset.d);
-          inp.value = Math.floor(rem / d);
-          rem %= d;
-        });
-        renderClose();
-        showToast('已套用模擬盤點金額', 'ok');
+      window.buildDailyReport = function () {
+        const day = currentDay();
+        const visits = Object.values(day.visits);
+        const paid = visits.filter(function (v) { return v.status === 'paid'; });
+        const staged = visits.filter(function (v) { return v.status === 'staged'; });
+        const refunded = visits.filter(function (v) { return v.status === 'refunded'; });
+        const cancelled = visits.filter(function (v) { return v.status === 'cancelled'; });
+        const cnt = function (s) { return paid.filter(function (v) { return !v.isWalkin && v.session === s; }).length; };
+        const walkinCnt = paid.filter(function (v) { return v.isWalkin; }).length;
+        const regSum = paid.reduce(function (a, b) { return a + (b.regFee || 0); }, 0);
+        const copaySum = paid.reduce(function (a, b) { return a + (b.copayFee || 0); }, 0);
+        const medSum = paid.reduce(function (a, b) { return a + (b.medFee || 0); }, 0);
+        const spSum = paid.reduce(function (a, b) { return a + b.spItems.reduce(function (x, y) { return x + y.price; }, 0); }, 0);
+        const expected = systemCash(day);
+        const counted = DENOMS.reduce(function (sum, d) { return sum + Number(day.denoms[d] || 0) * d; }, 0);
+        const diff = counted - expected;
+
+        const text = [
+          '【沐寬中醫診所】每日收銀打烊報表',
+          '日期：' + state.activeDate,
+          '狀態：' + (day.locked ? '🔒 已鎖帳' : '🔓 未鎖定'),
+          '------------------',
+          '看診人數：早 ' + cnt('M') + ' / 午 ' + cnt('A') + ' / 晚 ' + cnt('E') + ' / 臨櫃 ' + walkinCnt,
+          '退掛：' + cancelled.length + ' 筆｜退費：' + refunded.length + ' 筆｜待收暫存：' + staged.length + ' 筆',
+          '掛號費：$' + regSum.toLocaleString(),
+          '部分負擔：$' + copaySum.toLocaleString(),
+          '藥費部分負擔：$' + medSum.toLocaleString(),
+          '自費合計：$' + spSum.toLocaleString(),
+          'App 淨收現：$' + (expected - FLOAT_CASH).toLocaleString(),
+          '------------------',
+          '備用金：$' + FLOAT_CASH.toLocaleString(),
+          '實盤總額：$' + counted.toLocaleString(),
+          '系統應有：$' + expected.toLocaleString(),
+          'HIS 報表：$' + Number(day.hisTotal || 0).toLocaleString(),
+          '盤點差額：' + (diff >= 0 ? '+' : '') + '$' + diff.toLocaleString()
+        ].join('\n');
+
+        document.getElementById('dailyReportBox').value = text;
+        showToast('已生成 ' + state.activeDate + ' 報表', 'ok');
+        return text;
+      };
+
+      window.shareReportToLine = function () {
+        const text = document.getElementById('dailyReportBox').value.trim() || window.buildDailyReport();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(function () {});
+        }
+        window.open('https://line.me/R/share?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+        showToast('已複製報表並開啟 LINE 分享', 'ok');
       };
 
       window.lockDay = function () {
-        state.locked = true;
+        activeBlindDenom = null;
+        document.getElementById('blindKeypadOverlay').classList.add('hidden');
+        currentDay().locked = true;
+        saveDb();
         document.getElementById('unlockBox').classList.remove('hidden');
-        showToast('今日帳務已鎖定', 'ok');
+        showToast(state.activeDate + ' 帳務已鎖定', 'ok');
         renderMain();
         renderClose();
       };
@@ -1472,28 +1858,76 @@
       window.unlockDay = function () {
         const pin = document.getElementById('pinInput').value;
         if (pin === '1234') {
-          state.locked = false;
+          currentDay().locked = false;
+          saveDb();
           document.getElementById('pinInput').value = '';
           document.getElementById('unlockBox').classList.add('hidden');
           showToast('管理者已解鎖', 'ok');
           renderMain();
           renderClose();
         } else {
-          showToast('PIN 碼錯誤（測試碼：1234）', 'err');
+          showToast('PIN 碼錯誤（預設：1234）', 'err');
         }
+      };
+
+      window.renderHistory = function () {
+        const keys = Object.keys(db.days).sort().reverse();
+        const tbody = document.getElementById('historyTbody');
+        let total180 = 0;
+        const rows = keys.map(function (dateKey) {
+          const day = db.days[dateKey];
+          const visits = Object.values(day.visits || {});
+          const paid = visits.filter(function (v) { return v.status === 'paid'; });
+          const staged = visits.filter(function (v) { return v.status === 'staged'; });
+          const cnt = function (s) { return paid.filter(function (v) { return !v.isWalkin && v.session === s; }).length; };
+          const walk = paid.filter(function (v) { return v.isWalkin; }).length;
+          const nhi = paid.reduce(function (a, b) { return a + b.regFee + b.copayFee + b.medFee; }, 0);
+          const sp = paid.reduce(function (a, b) { return a + b.spItems.reduce(function (x, y) { return x + y.price; }, 0); }, 0);
+          const net = nhi + sp;
+          total180 += net;
+          return '<tr>' +
+            '<td><strong>' + dateKey + '</strong></td>' +
+            '<td>' + (day.locked ? '🔒 已鎖帳' : '🔓 未鎖') + '</td>' +
+            '<td>' + cnt('M') + '/' + cnt('A') + '/' + cnt('E') + '/' + walk + '</td>' +
+            '<td>$' + nhi.toLocaleString() + '</td>' +
+            '<td>$' + sp.toLocaleString() + '</td>' +
+            '<td><strong>$' + net.toLocaleString() + '</strong></td>' +
+            '<td>' + (staged.length ? staged.length + ' 筆' : '-') + '</td>' +
+            '<td><button type="button" style="padding:3px 8px;font-size:12px;" onclick="switchDate(\'' + dateKey + '\');switchTab(\'pos\')">檢視</button></td>' +
+            '</tr>';
+        });
+        document.getElementById('historySummary').textContent =
+          '目前保留 ' + keys.length + ' 天紀錄（最多 180 天），區間總收現：$' + total180.toLocaleString();
+        tbody.innerHTML = rows.join('') || '<tr><td colspan="8" style="color:var(--muted);">尚無紀錄</td></tr>';
+      };
+
+      window.exportAllCsv = function () {
+        const keys = Object.keys(db.days).sort();
+        const lines = ['日期,狀態,早診人數,午診人數,晚診人數,臨櫃人數,健保合計,自費合計,淨收現,HIS報表'];
+        keys.forEach(function (dateKey) {
+          const day = db.days[dateKey];
+          const paid = Object.values(day.visits || {}).filter(function (v) { return v.status === 'paid'; });
+          const cnt = function (s) { return paid.filter(function (v) { return !v.isWalkin && v.session === s; }).length; };
+          const walk = paid.filter(function (v) { return v.isWalkin; }).length;
+          const nhi = paid.reduce(function (a, b) { return a + b.regFee + b.copayFee + b.medFee; }, 0);
+          const sp = paid.reduce(function (a, b) { return a + b.spItems.reduce(function (x, y) { return x + y.price; }, 0); }, 0);
+          lines.push([dateKey, day.locked ? '已鎖帳' : '未鎖帳', cnt('M'), cnt('A'), cnt('E'), walk, nhi, sp, nhi + sp, day.hisTotal || 0].join(','));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'morewell-pos-180days.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已下載 180 天 CSV', 'ok');
       };
 
       function renderJson() {
         document.getElementById('jsonOutput').textContent = JSON.stringify({
-          config: {
-            vipMode: state.vipMode,
-            defaultReg: state.vipMode ? 100 : 150,
-            defaultCopay: 50,
-            floatCash: FLOAT_CASH,
-            locked: state.locked
-          },
-          daily_visits: state.visits,
-          daily_timeline: state.timeline
+          activeDate: state.activeDate,
+          vipMode: db.vipMode,
+          currentDay: currentDay()
         }, null, 2);
       }
 
@@ -1507,15 +1941,26 @@
         ta.select();
         try {
           document.execCommand('copy');
-          showToast('已複製 JSON 至剪貼簿', 'ok');
+          showToast('已複製當日 JSON', 'ok');
         } catch (e) {
           showToast('複製失敗，請手動選取', 'err');
         }
         document.body.removeChild(ta);
       };
 
+      window.downloadBackupJson = function () {
+        const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'morewell-pos-backup-' + getTodayIso() + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已下載 180 天備份 JSON', 'ok');
+      };
+
       try {
-        seedDemo();
+        loadDb();
         renderMain();
       } catch (err) {
         showToast('初始化失敗：' + (err && err.message ? err.message : '未知錯誤'), 'err');
