@@ -77,7 +77,7 @@
     }
     button:active { transform: scale(0.97); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    input[type="number"], input[type="password"] {
+    input[type="number"], input[type="password"], input[type="text"] {
       background: #fff;
       color: var(--ink);
     }
@@ -224,16 +224,16 @@
       overflow: hidden;
     }
 
-    /* 上方病患檢視區（深色主題、約 34dvh、自動換行無橫向捲動） */
+    /* 上方病患檢視區（深色主題、約 30dvh、自動換行無橫向捲動） */
     .patient-pane {
       flex: 0 0 auto;
-      max-height: 34dvh;
+      max-height: 30dvh;
       background: var(--dark);
       color: #fff;
-      padding: 8px 12px;
+      padding: 7px 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       overflow-y: auto;
       border-bottom: 3px solid #14b8a6;
     }
@@ -247,15 +247,15 @@
     .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px;
       flex: 1;
     }
     .chip {
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.24);
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -264,31 +264,31 @@
     .money-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
+      gap: 6px;
       text-align: center;
     }
     .money-box {
       background: var(--dark-2);
       border: 1px solid #2b3f66;
-      border-radius: 9px;
-      padding: 5px 4px;
+      border-radius: 8px;
+      padding: 4px;
     }
-    .money-box small { display: block; font-size: 11px; color: #cbd5e1; }
-    .money-box strong { font-size: 20px; font-weight: 900; display: block; line-height: 1.2; }
+    .money-box small { display: block; font-size: 10px; color: #cbd5e1; }
+    .money-box strong { font-size: 18px; font-weight: 900; display: block; line-height: 1.15; }
     .money-box.short { background: #450a0a; border-color: #ef4444; }
     .money-box.ok    { background: #064e3b; border-color: #10b981; }
     .change-visual {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px;
       align-items: center;
-      font-size: 12px;
+      font-size: 11px;
     }
     .denom-pill {
-      padding: 2px 8px;
+      padding: 1px 7px;
       border-radius: 6px;
       font-weight: 800;
-      font-size: 12px;
+      font-size: 11px;
       background: #fef3c7;
       color: #78350f;
       border: 1px solid #f59e0b;
@@ -298,10 +298,10 @@
     .counter-pane {
       flex: 1 1 auto;
       min-height: 0;
-      padding: 7px 10px 8px;
+      padding: 6px 10px 7px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       overflow: hidden;
     }
 
@@ -313,24 +313,24 @@
       align-items: stretch;
       background: #fff;
       border: 1.5px solid #cbd5e1;
-      border-radius: 11px;
-      padding: 6px 8px;
+      border-radius: 10px;
+      padding: 5px 8px;
       flex-shrink: 0;
     }
     .banner-left {
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 3px;
-      font-size: 13px;
+      gap: 2px;
+      font-size: 12px;
       color: #334155;
       font-weight: 700;
     }
-    .banner-left strong { font-size: 16px; color: var(--ink); font-weight: 900; }
+    .banner-left strong { font-size: 15px; color: var(--ink); font-weight: 900; }
     .banner-right {
-      min-width: 148px;
-      border-radius: 9px;
-      padding: 5px 10px;
+      min-width: 146px;
+      border-radius: 8px;
+      padding: 4px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -351,9 +351,9 @@
       color: #991b1b;
     }
     .banner-right .big-change {
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 900;
-      line-height: 1.08;
+      line-height: 1.05;
       letter-spacing: -0.5px;
       white-space: nowrap;
     }
@@ -369,7 +369,7 @@
       border: 1px solid rgba(15, 23, 42, 0.16);
       border-radius: 999px;
       padding: 1px 6px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
     }
 
@@ -378,30 +378,30 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
       margin-bottom: 2px;
     }
     .section-head strong { color: var(--ink); }
-    .row-reg   { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .row-copay { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-    .row-3     { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .row-reg   { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .row-copay { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .row-3     { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .row-4     { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-    .pick-btn  { padding: 5px 3px; font-size: 12px; line-height: 1.15; }
+    .pick-btn  { padding: 5px 2px; font-size: 11.5px; line-height: 1.1; }
     .pick-btn.active   { background: var(--blue); color: #fff; border-color: var(--blue); }
     .pick-btn.vip-hint { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
     .sp-btn    { background: var(--purple-soft); border-color: #ddd6fe; color: #5b21b6; }
     .sp-btn.active { background: var(--purple); color: #fff; border-color: var(--purple); }
 
-    /* 手動輸入為主的現金區 */
+    /* 現金輸入區（內建觸控數字鍵盤） */
     .cash-area {
       background: #fff7ed;
       border: 1.5px solid #fdba74;
       border-radius: 10px;
-      padding: 6px 8px;
+      padding: 5px 7px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
     }
     .cash-input-row {
@@ -418,8 +418,8 @@
     .cash-manual-input {
       flex: 1;
       min-width: 0;
-      padding: 6px 10px;
-      font-size: 20px;
+      padding: 4px 10px;
+      font-size: 19px;
       font-weight: 900;
       border: 2px solid #fb923c;
       border-radius: 8px;
@@ -435,8 +435,8 @@
       background: #fff;
       border: 1.5px solid #fb923c;
       color: #9a3412;
-      padding: 6px 2px;
-      font-size: 12.5px;
+      padding: 5px 2px;
+      font-size: 12px;
       font-weight: 800;
       text-align: center;
     }
@@ -445,24 +445,45 @@
       border-color: var(--green);
       color: #fff;
     }
+    .cash-numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .numpad-key {
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 900;
+      padding: 5px 0;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .numpad-key:active { background: #e2e8f0; }
+    .numpad-key.key-del {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
     .cash-util-row {
       display: grid;
       grid-template-columns: 1fr 1.6fr;
-      gap: 6px;
+      gap: 5px;
     }
 
     .staged-banner {
       background: var(--blue-soft);
       border: 1.5px solid var(--blue);
       color: #1e40af;
-      border-radius: 9px;
-      padding: 5px 9px;
+      border-radius: 8px;
+      padding: 4px 8px;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
     }
 
@@ -470,25 +491,25 @@
       background: var(--red-soft);
       border: 1.5px solid var(--red);
       color: #991b1b;
-      border-radius: 9px;
-      padding: 6px 10px;
+      border-radius: 8px;
+      padding: 5px 8px;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
     }
 
     .footer-bar {
       display: grid;
       grid-template-columns: 0.9fr 0.9fr 1.2fr 1.8fr;
-      gap: 6px;
+      gap: 5px;
       margin-top: auto;
       flex-shrink: 0;
     }
-    .footer-bar button { padding: 7px 6px; font-size: 13px; }
+    .footer-bar button { padding: 7px 4px; font-size: 12.5px; }
 
     /* ==================== 打烊盲盤與抓鬼 ==================== */
     .denom-grid {
@@ -652,25 +673,25 @@
 
       <!-- 已暫存提醒列 -->
       <div id="stagedBanner" class="staged-banner hidden">
-        <span id="stagedBannerText">此診號已暫存應收金額，直接輸入實收現金即可結清</span>
-        <button type="button" style="padding:3px 8px;font-size:12px;" onclick="clearStaged()">移除暫存</button>
+        <span id="stagedBannerText">此診號已暫存應收金額，直接按數字鍵盤輸入實收現金即可結清</span>
+        <button type="button" style="padding:3px 8px;font-size:11.5px;" onclick="clearStaged()">移除暫存</button>
       </div>
 
       <!-- 健保拆分區：掛號費 + 部分負擔 + 藥費天數 -->
       <div id="nhiSection">
         <div class="section-head">
           <span><strong>掛號費</strong>（VIP 預設 $100）</span>
-          <input id="regCustom" type="number" min="0" step="10" placeholder="自訂" style="width:74px;padding:2px 6px;font-size:12px;" oninput="setCustomReg(this.value)" />
+          <input id="regCustom" type="number" min="0" step="10" placeholder="自訂" style="width:70px;padding:2px 6px;font-size:11.5px;" oninput="setCustomReg(this.value)" />
         </div>
         <div id="regBtns" class="row-reg"></div>
 
-        <div class="section-head" style="margin-top:4px;">
+        <div class="section-head" style="margin-top:3px;">
           <span><strong>部分負擔</strong>（預設 $50）</span>
-          <input id="copayCustom" type="number" min="0" step="10" placeholder="自訂" style="width:74px;padding:2px 6px;font-size:12px;" oninput="setCustomCopay(this.value)" />
+          <input id="copayCustom" type="number" min="0" step="10" placeholder="自訂" style="width:70px;padding:2px 6px;font-size:11.5px;" oninput="setCustomCopay(this.value)" />
         </div>
         <div id="copayBtns" class="row-copay"></div>
 
-        <div class="section-head" style="margin-top:4px;">
+        <div class="section-head" style="margin-top:3px;">
           <span><strong>藥費部分負擔（天數）</strong></span>
         </div>
         <div id="medBtns" class="row-3"></div>
@@ -680,34 +701,48 @@
       <div id="spSection" class="hidden">
         <div class="section-head">
           <strong style="color:var(--purple);">自費多筆累加（最小 $5）</strong>
-          <button style="padding:3px 9px;font-size:12px;" onclick="toggleSpSection(false)">完成自費</button>
+          <button style="padding:3px 9px;font-size:11.5px;" onclick="toggleSpSection(false)">完成自費</button>
         </div>
         <div id="spBtns" class="row-4"></div>
-        <div style="display:flex;gap:6px;margin-top:5px;">
+        <div style="display:flex;gap:6px;margin-top:4px;">
           <input id="spManual" type="number" min="5" step="5" placeholder="自訂金額 (最小 $5，5 的倍數)" style="flex:1;padding:5px 8px;" onkeydown="if(event.key==='Enter')addManualSp()" />
           <button class="btn-purple" onclick="addManualSp()">+ 加入</button>
           <button onclick="clearSp()">清空</button>
         </div>
-        <div id="spListText" style="font-size:12px;color:var(--purple);margin-top:3px;font-weight:700;"></div>
+        <div id="spListText" style="font-size:11.5px;color:var(--purple);margin-top:3px;font-weight:700;"></div>
       </div>
 
-      <!-- 現金輸入區（手動輸入為主） -->
+      <!-- 現金輸入區（內建觸控數字鍵盤，不彈出系統鍵盤） -->
       <div class="cash-area">
         <div class="cash-input-row">
           <label for="cashManualInput">實收現金 $</label>
-          <input id="cashManualInput" class="cash-manual-input" type="number" min="0" step="1" inputmode="numeric" placeholder="手動輸入實收金額" oninput="onCashManualInput(this.value)" />
+          <input id="cashManualInput" class="cash-manual-input" type="text" readonly inputmode="none" placeholder="點下方數字鍵盤" />
         </div>
         <div class="cash-quick-row">
-          <button class="cash-btn exact" onclick="setExact()">剛好</button>
-          <button class="cash-btn" onclick="addCash(40)">40</button>
-          <button class="cash-btn" onclick="addCash(50)">50</button>
-          <button class="cash-btn" onclick="addCash(100)">100</button>
-          <button class="cash-btn" onclick="addCash(200)">200</button>
-          <button class="cash-btn" onclick="addCash(1000)">1000</button>
+          <button type="button" class="cash-btn exact" onclick="setExact()">剛好</button>
+          <button type="button" class="cash-btn" onclick="addCash(40)">40</button>
+          <button type="button" class="cash-btn" onclick="addCash(50)">50</button>
+          <button type="button" class="cash-btn" onclick="addCash(100)">100</button>
+          <button type="button" class="cash-btn" onclick="addCash(200)">200</button>
+          <button type="button" class="cash-btn" onclick="addCash(1000)">1000</button>
+        </div>
+        <div class="cash-numpad">
+          <button type="button" class="numpad-key" onclick="pressCashKey('7')">7</button>
+          <button type="button" class="numpad-key" onclick="pressCashKey('8')">8</button>
+          <button type="button" class="numpad-key" onclick="pressCashKey('9')">9</button>
+          <button type="button" class="numpad-key" onclick="pressCashKey('4')">4</button>
+          <button type="button" class="numpad-key" onclick="pressCashKey('5')">5</button>
+          <button type="button" class="numpad-key" onclick="pressCashKey('6')">6</button>
+          <button type="button" class="numpad-key" onclick="pressCashKey('1')">1</button>
+          <button type="button" class="numpad-key" onclick="pressCashKey('2')">2</button>
+          <button type="button" class="numpad-key" onclick="pressCashKey('3')">3</button>
+          <button type="button" class="numpad-key" onclick="pressCashKey('0')">0</button>
+          <button type="button" class="numpad-key" onclick="pressCashKey('00')">00</button>
+          <button type="button" class="numpad-key key-del" onclick="backspaceCash()">⌫</button>
         </div>
         <div class="cash-util-row">
-          <button style="padding:5px 8px;font-size:12px;" onclick="resetCash()">清除</button>
-          <button id="toggleSpBtn" class="btn-purple" style="padding:5px 8px;font-size:12px;" onclick="toggleSpSection(true)">+ 自費項目</button>
+          <button type="button" style="padding:5px 8px;font-size:12px;" onclick="resetCash()">清除</button>
+          <button id="toggleSpBtn" type="button" class="btn-purple" style="padding:5px 8px;font-size:12px;" onclick="toggleSpSection(true)">+ 自費項目</button>
         </div>
       </div>
 
@@ -827,7 +862,6 @@
             cashPaid: 12500, time: '09:52:03', large: true
           }
         ];
-        // 早診 3 號刻意留空，供打烊跳號偵測測試
         demo.forEach(function (d) {
           const spSum = d.spItems.reduce(function (a, b) { return a + b.price; }, 0);
           const due = d.regFee + d.copayFee + d.medFee + spSum;
@@ -1022,19 +1056,12 @@
         document.getElementById('stagedBanner').classList.toggle('hidden', !isStaged);
         if (isStaged) {
           document.getElementById('stagedBannerText').textContent =
-            '已帶入暫存應收 $' + existing.due.toLocaleString() + (existing.stagedAt ? '（' + existing.stagedAt + '）' : '') + '，輸入現金即可結清';
+            '已帶入暫存應收 $' + existing.due.toLocaleString() + (existing.stagedAt ? '（' + existing.stagedAt + '）' : '') + '，直接按數字鍵盤輸入即可';
         }
         document.getElementById('appMain').classList.add('hidden');
         document.getElementById('checkoutShell').classList.remove('hidden');
         document.getElementById('patientPane').classList.remove('flipped');
         renderCheckout();
-
-        if (isStaged) {
-          setTimeout(function () {
-            const inp = document.getElementById('cashManualInput');
-            if (inp) inp.focus();
-          }, 80);
-        }
       }
 
       window.openWalkin = function () {
@@ -1109,9 +1136,20 @@
         renderCheckout();
       };
 
-      window.onCashManualInput = function (val) {
-        const num = Math.max(0, Math.floor(Number(val || 0)));
-        state.draft.cashPaid = num;
+      window.pressCashKey = function (key) {
+        const cur = state.draft.cashPaid > 0 ? String(state.draft.cashPaid) : '';
+        const nextStr = (cur + key).replace(/^0+/, '');
+        if (nextStr.length > 7) return;
+        state.draft.cashPaid = nextStr ? Number(nextStr) : 0;
+        document.getElementById('cashManualInput').value = state.draft.cashPaid > 0 ? state.draft.cashPaid : '';
+        renderCheckout(true);
+      };
+
+      window.backspaceCash = function () {
+        const cur = state.draft.cashPaid > 0 ? String(state.draft.cashPaid) : '';
+        const nextStr = cur.slice(0, -1);
+        state.draft.cashPaid = nextStr ? Number(nextStr) : 0;
+        document.getElementById('cashManualInput').value = state.draft.cashPaid > 0 ? state.draft.cashPaid : '';
         renderCheckout(true);
       };
 
@@ -1223,7 +1261,7 @@
           document.getElementById('pChangeLabel').textContent = '尚缺金額';
           document.getElementById('pChange').textContent = '$' + shortAmt;
           document.getElementById('cChangeText').textContent = '尚缺 $' + shortAmt;
-          document.getElementById('pChangeVisual').innerHTML = '<span style="color:#fca5a5;font-weight:700;">尚缺 $' + shortAmt + '，請輸入實收現金</span>';
+          document.getElementById('pChangeVisual').innerHTML = '<span style="color:#fca5a5;font-weight:700;">尚缺 $' + shortAmt + '，請按數字鍵盤輸入實收</span>';
           document.getElementById('cChangeCoins').innerHTML = '';
         } else if (diff === 0) {
           pBox.className = 'money-box ok';
